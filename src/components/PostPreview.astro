@@ -1,0 +1,14 @@
+---
+import type { posts } from '../lib/posts';
+import Icon from './Icon.astro';
+
+interface Props {
+  post: (typeof posts)[number];
+}
+const { post } = Astro.props;
+---
+<div class="post-preview">
+  <a class="topic" href={`/series/#${post.seriesId}`}>{post.seriesTitle}</a>
+  <h3><a href={post.href}>{post.title} <Icon name="arrow" size={22} /></a></h3>
+  <p>{post.summary}</p>
+</div>

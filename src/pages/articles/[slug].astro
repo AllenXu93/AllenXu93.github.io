@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { posts } from '../../lib/posts';
+
+export function getStaticPaths() {
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, frontmatter } = post.markdown!;
+---
+
+<Base title={post.title} pageDescription={frontmatter.description ?? post.summary}>
+  <article class="page prose">
+    {!post.hasTitleHeading && <h1>{post.title}</h1>}
+    <Content />
+    <div class="article-series">
+      <a href={`/series/#${post.seriesId}`}>返回「{post.seriesTitle}」系列</a>
+    </div>
+  </article>
+</Base>

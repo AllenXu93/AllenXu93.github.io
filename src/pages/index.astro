@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ComputeStack from '../components/ComputeStack.astro';
+import PostPreview from '../components/PostPreview.astro';
+import { siteTitle, introduction, experience, githubUrl } from '../lib/site';
+import { posts, series } from '../lib/posts';
+---
+
+<Base>
+  <section class="hero">
+    <div>
+      <h1>{siteTitle}</h1>
+      <p>{introduction}<br />{experience}</p>
+      <div class="actions">
+        <a class="primary" href="/about/">个人主页 <Icon name="arrow" /></a>
+        <a href={githubUrl}><Icon name="github" size={19} /> GitHub <Icon name="external" size={14} /></a>
+      </div>
+    </div>
+    <ComputeStack />
+  </section>
+  {posts.length > 0 && (
+    <section class="home-section">
+      <div class="section-heading">
+        <h2>最新文章</h2>
+        <a href="/articles/">全部文章 <Icon name="arrow" size={16} /></a>
+      </div>
+      <PostPreview post={posts.at(-1)!} />
+    </section>
+  )}
+  <section class="home-section">
+    <div class="section-heading">
+      <h2>写作系列</h2>
+      <a href="/series/">全部系列 <Icon name="arrow" size={16} /></a>
+    </div>
+    <div class="topics">
+      {series.map((group) => (
+        <a href={`/series/#${group.id}`}>
+          <h3><Icon name={group.icon} size={22} />{group.title}</h3>
+          <p>{group.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

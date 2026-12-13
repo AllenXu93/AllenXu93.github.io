@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { series } from '../lib/posts';
+---
+
+<Base title="系列">
+  <section class="page">
+    <h1>系列</h1>
+    {series.map((group) => (
+      <section class="series" id={group.id}>
+        <h2><Icon name={group.icon} size={23} />{group.title}</h2>
+        <p>{group.description}</p>
+        {group.entries.length > 0 && (
+          <ol>
+            {group.entries.map((entry) => (
+              <li>
+                {entry.markdown ? <a href={entry.href}>{entry.title}</a> : (
+                  <>{entry.title} <span>待发布</span></>
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    ))}
+  </section>
+</Base>

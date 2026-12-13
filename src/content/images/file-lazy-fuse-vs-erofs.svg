@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #58605e; }
+      .col-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; fill: #181d1c; }
+      .col-sub { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; fill: #58605e; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #096d59; }
+      .warn { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #9a5b13; }
+      .risk { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #b43b30; }
+    </style>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#c95b50"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b87826"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="918" height="428" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="34" class="title">文件级懒加载演进：早期 FUSE vs 现代 EROFS over fscache</text>
+  <text x="28" y="54" class="subtitle">核心变化：把“查目录 + 读本地已缓存数据”的热路径从用户态彻底拉回 Linux 内核，消灭反复切换与双份缓存</text>
+
+  <!-- ==================== LEFT: Early FUSE ==================== -->
+  <g transform="translate(28, 74)">
+    <rect width="420" height="328" rx="10" fill="#fffafa" stroke="#e9b4af" stroke-width="1.4"/>
+    <text x="20" y="28" class="col-title" style="fill:#b43b30">老一代：FUSE 用户态拦截</text>
+    <text x="20" y="45" class="col-sub">早期 eStargz / 早期 Nydus (nydusd)</text>
+
+    <!-- App -->
+    <rect x="20" y="58" width="380" height="34" rx="6" fill="#ffffff" stroke="#e9b4af" stroke-width="1.1"/>
+    <text x="210" y="79" text-anchor="middle" class="box-title">容器应用发起 open() / stat() / read()</text>
+
+    <line x1="210" y1="92" x2="210" y2="108" stroke="#c95b50" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+    <!-- Kernel FUSE -->
+    <rect x="20" y="112" width="380" height="44" rx="7" fill="#fdf3f2" stroke="#e9b4af" stroke-width="1.1"/>
+    <text x="210" y="131" text-anchor="middle" class="box-title" style="fill:#9e4238">宿主机内核 VFS → FUSE 模块（缓存第 1 份 Page Cache）</text>
+    <text x="210" y="147" text-anchor="middle" class="box-sub">每次小文件 stat / read 都要经 /dev/fuse 切出内核</text>
+
+    <!-- Switch down + up -->
+    <line x1="150" y1="156" x2="150" y2="178" stroke="#c95b50" stroke-width="1.8" marker-end="url(#arr-red)"/>
+    <text x="140" y="171" text-anchor="end" class="risk" style="font-size:10px">切到用户态</text>
+    <line x1="270" y1="180" x2="270" y2="158" stroke="#c95b50" stroke-width="1.8" marker-end="url(#arr-red)"/>
+    <text x="280" y="171" class="risk" style="font-size:10px">数据拷回内核</text>
+
+    <!-- Userspace daemon -->
+    <rect x="20" y="182" width="380" height="44" rx="7" fill="#ffffff" stroke="#c95b50" stroke-width="1.2"/>
+    <text x="210" y="201" text-anchor="middle" class="box-title">用户态守护进程（如 nydusd）查索引</text>
+    <text x="210" y="217" text-anchor="middle" class="box-sub">即便数据已在本地盘，也得再调系统调用进内核读本地缓存！</text>
+
+    <line x1="210" y1="226" x2="210" y2="244" stroke="#c95b50" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+    <!-- Local cache + Remote -->
+    <rect x="20" y="248" width="212" height="36" rx="6" fill="#fdf3f2" stroke="#f0c2bd" stroke-width="1"/>
+    <text x="126" y="264" text-anchor="middle" class="risk" style="font-size:10.5px">本地 BlobCache（再进内核读盘）</text>
+    <text x="126" y="278" text-anchor="middle" class="box-sub" style="font-size:9.5px">产生第 2 份 Page Cache！</text>
+
+    <rect x="242" y="248" width="158" height="36" rx="6" fill="#ffffff" stroke="#cdd6d2" stroke-width="1"/>
+    <text x="321" y="264" text-anchor="middle" class="box-sub" style="font-weight:600">未命中：拉远端对象</text>
+    <text x="321" y="278" text-anchor="middle" class="box-sub" style="font-size:9.5px">HTTP Range 补块</text>
+
+    <!-- Bottom summary -->
+    <rect x="20" y="294" width="380" height="24" rx="5" fill="#fdf3f2"/>
+    <text x="210" y="310" text-anchor="middle" class="risk" style="font-size:10.5px">痛点：编译海量小文件反复上下文切换 · 双份 Page Cache 浪费内存</text>
+  </g>
+
+  <!-- ==================== RIGHT: Modern EROFS over fscache ==================== -->
+  <g transform="translate(472, 74)">
+    <rect width="420" height="328" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.6"/>
+    <text x="20" y="28" class="col-title" style="fill:#096d59">新一代：EROFS over fscache（Linux 5.19+）</text>
+    <text x="20" y="45" class="col-sub">现代 Nydus / DSec 容器侧</text>
+
+    <!-- App -->
+    <rect x="20" y="58" width="380" height="34" rx="6" fill="#ffffff" stroke="#b7dcd0" stroke-width="1.1"/>
+    <text x="210" y="79" text-anchor="middle" class="box-title">容器应用发起 open() / stat() / read()</text>
+
+    <line x1="210" y1="92" x2="210" y2="108" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <!-- Kernel Zone -->
+    <rect x="20" y="112" width="380" height="114" rx="8" fill="#e9f4ef" stroke="#096d59" stroke-width="1.3"/>
+    <text x="34" y="132" class="good">宿主机 Linux 内核态（热路径 100% 闭环，零 FUSE 切换）</text>
+
+    <rect x="34" y="142" width="352" height="32" rx="6" fill="#096d59"/>
+    <text x="210" y="162" text-anchor="middle" class="white-title">内核 EROFS 驱动直接解析目录树（4 KB 固定输出压缩）</text>
+
+    <rect x="34" y="182" width="176" height="34" rx="6" fill="#ffffff" stroke="#7eb8a5" stroke-width="1"/>
+    <text x="122" y="197" text-anchor="middle" class="good" style="font-size:10.5px">命中本地缓存（热路径）</text>
+    <text x="122" y="211" text-anchor="middle" class="box-sub" style="font-size:9.5px">直达共享 Page Cache 返回</text>
+
+    <rect x="220" y="182" width="166" height="34" rx="6" fill="#fef9ee" stroke="#ddb878" stroke-width="1"/>
+    <text x="303" y="197" text-anchor="middle" class="warn" style="font-size:10.5px">未命中（冷路径）</text>
+    <text x="303" y="211" text-anchor="middle" class="box-sub" style="font-size:9.5px">/dev/cachefiles ONDEMAND</text>
+
+    <!-- Cold path arrow -->
+    <line x1="303" y1="226" x2="303" y2="244" stroke="#b87826" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arr-amber)"/>
+
+    <!-- Userspace Cold Path -->
+    <rect x="20" y="248" width="380" height="36" rx="7" fill="#ffffff" stroke="#ddb878" stroke-width="1.1"/>
+    <text x="210" y="270" text-anchor="middle" class="box-sub" style="font-weight:600;fill:#874d0d">仅缺块时唤醒用户态 daemon → 远端对象存储 / 3FS 按需拉块</text>
+
+    <!-- Bottom summary -->
+    <rect x="20" y="294" width="380" height="24" rx="5" fill="#e1f1eb"/>
+    <text x="210" y="310" text-anchor="middle" class="good" style="font-size:10.5px">收益：编译小文件近原生性能 · 500 容器共享宿主机唯一 Page Cache</text>
+  </g>
+</svg>

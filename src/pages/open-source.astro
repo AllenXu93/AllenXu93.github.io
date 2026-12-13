@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { githubUrl } from '../lib/site';
+import { contributions } from '../lib/contributions';
+---
+<Base title="开源">
+  <section class="page">
+    <h1>开源</h1>
+    <p>这里选了几项我参与的开源改动，按合并时间排列。更多记录可以在 <a href={githubUrl}>GitHub</a> 上查看。</p>
+    <div class="projects">
+      {contributions.map(({ project, year, summary, href, number }) => (
+        <a href={href}>
+          <span>{year}</span>
+          <div>
+            <h2>{project} <span>#{number}</span></h2>
+            <p>{summary}</p>
+          </div>
+          <Icon name="external" />
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>

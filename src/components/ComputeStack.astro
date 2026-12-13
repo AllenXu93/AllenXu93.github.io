@@ -1,0 +1,49 @@
+---
+const cells = Array.from({ length: 16 }, (_, index) => ({
+  row: Math.floor(index / 4),
+  column: index % 4,
+}));
+---
+<svg class="compute-stack" aria-hidden="true" viewBox="0 0 400 264" fill="none" stroke-linejoin="round">
+  <defs>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="4" cy="4" r="1" fill="#adc5bd" />
+    </pattern>
+    <radialGradient id="fade">
+      <stop offset=".48" stop-color="white" />
+      <stop offset="1" stop-color="white" stop-opacity="0" />
+    </radialGradient>
+    <mask id="dot-fade"><rect width="400" height="264" fill="url(#fade)" /></mask>
+    <g id="plane" stroke="currentColor" stroke-width="1.35">
+      <path d="M100 0v12l100 50V50Z" fill="#e1f1eb" />
+      <path d="M300 0v12L200 62V50Z" fill="#b7dcd0" />
+      <path d="M100 0 200-50 300 0 200 50Z" fill="#f8fdfa" />
+      <path d="M113 0 200-43.5 287 0 200 43.5Z" stroke-width=".8" />
+      <path d="M211 50 237 37M211 53 237 40" stroke-linecap="round" />
+      {[0, 1, 2].map(i => <circle cx={111 + i * 7} cy={11 + i * 3.5} r="1.25" fill="currentColor" />)}
+    </g>
+    <g id="traces" stroke="currentColor" stroke-width="1.1">
+      <path d="M130 160 64 193H31M132 171l-56 28v18M147 176l-64 32v24M104 150l-41 20H44M136 90 69 56H44M149 76 98 50V29" />
+      {[[31,193],[76,217],[83,232],[44,170],[44,56],[98,29]].map(([x,y], i) => (
+        <circle cx={x} cy={y} r="3" fill={i % 2 ? 'currentColor' : 'white'} />
+      ))}
+    </g>
+  </defs>
+  <rect width="400" height="264" fill="url(#dots)" mask="url(#dot-fade)" />
+  <g opacity=".62">
+    <use href="#traces" />
+    <use href="#traces" transform="translate(400 0) scale(-1 1)" />
+  </g>
+  <path d="M100 192 200 142 300 192 200 242Z" fill="#e9f4ef" />
+  <use href="#plane" y="170" />
+  <use href="#plane" y="124" />
+  <path d="M100 90v34m0 12v34m200-80v34m0 12v34M200 140v34m0 12v34"
+    stroke="currentColor" stroke-dasharray="2 3" />
+  <use href="#plane" y="78" />
+  <g transform="matrix(1 .5 -1 .5 200 39)" stroke="currentColor" stroke-width="1.15">
+    {cells.map(({ row, column }) => (
+      <rect x={column * 20} y={row * 20} width="17.5" height="17.5" rx="1.3"
+        fill={row === 1 && column === 2 ? 'currentColor' : '#d9eee6'} />
+    ))}
+  </g>
+</svg>

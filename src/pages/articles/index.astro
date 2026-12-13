@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostPreview from '../../components/PostPreview.astro';
+import { posts } from '../../lib/posts';
+---
+
+<Base title="文章">
+  <section class="page">
+    <h1>文章</h1>
+    {posts.length ? posts.map((post) => <PostPreview post={post} />) : <p>暂无已发布文章。</p>}
+  </section>
+</Base>

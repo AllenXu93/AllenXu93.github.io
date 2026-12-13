@@ -1,0 +1,124 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { siteTitle, experience, githubUrl } from '../lib/site';
+import { series } from '../lib/posts';
+import { contributions } from '../lib/contributions';
+
+const focusAreas = [
+  {
+    title: '大模型推理基础设施',
+    body: '推理服务的冷启动与编译缓存复用（如 SGLang JIT 缓存）、KV Cache 亲和性与调度，以及 TTFT、生成间隔、缓存命中等可观测指标。',
+  },
+  {
+    title: 'AI Agent 沙箱',
+    body: 'MicroVM / gVisor 运行时隔离、大镜像按需加载（Nydus / EROFS / OverlayBD + ublk）、存储 CoW 与内存快照恢复，以及高速控制面与零凭据出网隔离。',
+  },
+  {
+    title: '集群调度与异构算力',
+    body: 'Kubernetes 节点生命周期与状态同步、CPU/NUMA 拓扑上报、容器多进程 GPU 显存隔离与计量，以及容器网络诊断。',
+  },
+  {
+    title: 'Linux 内核与虚拟化',
+    body: 'Namespace / cgroup / seccomp / Landlock 等内核隔离原语、KVM 轻量虚拟化与 I/O 路径、文件系统与内存管理，以及 eBPF 观测与网络隔离。',
+  },
+];
+
+const contributionLayers = [
+  { label: '推理服务', projects: ['ModelExpress', 'Dynamo'] },
+  { label: '算力与节点', projects: ['Node Feature Discovery', 'HAMi-core'] },
+  { label: '集群与网络', projects: ['Kubernetes', 'KubeSkoop'] },
+];
+
+const assignedProjects = new Set(contributionLayers.flatMap((layer) => layer.projects));
+const groupedContributions = [
+  ...contributionLayers.map((layer) => ({
+    label: layer.label,
+    items: contributions.filter((item) => layer.projects.includes(item.project)),
+  })),
+  {
+    label: '其他',
+    items: contributions.filter((item) => !assignedProjects.has(item.project)),
+  },
+].filter((group) => group.items.length > 0);
+---
+<Base title="关于我">
+  <div class="profile page">
+    <aside>
+      <h1 lang="en">{siteTitle}</h1>
+      <p class="profile-role">计算基础设施</p>
+      <p class="profile-meta">{experience.replace(/。$/, '')}</p>
+      <a href={githubUrl}><Icon name="github" /> AllenXu93 <Icon name="external" size={14} /></a>
+      <nav aria-label="个人主页目录">
+        <a href="#focus">专注领域</a>
+        <a href="#open-source">开源 PR</a>
+        <a href="#writing">系列文章</a>
+      </nav>
+    </aside>
+
+    <div class="profile-body">
+      <section id="focus">
+        <h2>专注领域</h2>
+        <p>我是 {siteTitle}，做计算基础设施，{experience}技术背景从 Linux 内核、虚拟化与容器起步，到 Kubernetes 集群调度与异构算力，目前主要聚焦大模型推理和 AI Agent 沙箱。</p>
+        <ul class="profile-stack">
+          {focusAreas.map((item) => (
+            <li>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="open-source">
+        <h2>开源 PR</h2>
+        <div class="profile-oss">
+          {groupedContributions.map((group) => (
+            <div class="profile-oss-group">
+              <h3>{group.label}</h3>
+              <ul>
+                {group.items.map(({ project, year, summary, href, number }) => (
+                  <li>
+                    <div class="profile-oss-head">
+                      <a href={href}>{project} <span>#{number}</span> <Icon name="external" size={14} /></a>
+                      <time>{year}</time>
+                    </div>
+                    <p>{summary}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <a class="text-link" href="/open-source/">按时间查看全部记录 <Icon name="arrow" /></a>
+      </section>
+
+      <section id="writing">
+        <h2>系列文章</h2>
+        <ul class="profile-series">
+          {series.map((group) => {
+            const published = group.entries.filter((entry) => entry.markdown);
+            return (
+              <li>
+                <div class="profile-series-head">
+                  <a href={`/series/#${group.id}`}>{group.title}</a>
+                  <p>{group.description}</p>
+                </div>
+                {published.length > 0 && (
+                  <ol class="profile-articles">
+                    {published.map((entry) => (
+                      <li>
+                        <a href={entry.href}>{entry.title}</a>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        <p class="profile-contact">更多记录见 <a href={githubUrl}>GitHub</a>，更新可通过 <a href="/rss.xml">RSS</a> 订阅。</p>
+      </section>
+    </div>
+  </div>
+</Base>

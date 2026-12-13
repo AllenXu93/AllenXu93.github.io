@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 470" width="920" height="470" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #58605e; }
+      .col-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 14.5px; font-weight: 700; fill: #181d1c; }
+      .col-sub { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; fill: #58605e; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; fill: #58605e; }
+      .box-white { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; fill: #ffffff; }
+      .box-white-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #e1f1eb; }
+      .flow-label { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #414846; }
+      .flow-mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px; font-weight: 600; }
+      .pill-risk { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #b43b30; }
+      .pill-warn { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #9a5b13; }
+      .pill-good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #096d59; }
+    </style>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#c95b50"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b87826"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="918" height="468" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="34" class="title">三种主流运行时的系统调用路径与隔离边界</text>
+  <text x="28" y="54" class="subtitle">当沙箱内的程序发起一次系统调用（如打开文件、申请内存、建立连接）时，请求最终落到哪里？</text>
+
+  <!-- ==================== COLUMN 1: Standard Container ==================== -->
+  <g transform="translate(28, 74)">
+    <rect width="272" height="278" rx="10" fill="#fcfdfd" stroke="#dfe5e2" stroke-width="1.2"/>
+    <text x="136" y="26" text-anchor="middle" class="col-title">1. 标准容器</text>
+    <text x="136" y="43" text-anchor="middle" class="col-sub">runc / containerd</text>
+
+    <!-- Agent Process -->
+    <rect x="46" y="60" width="180" height="42" rx="7" fill="#e9f4ef" stroke="#9ec9b9" stroke-width="1.2"/>
+    <text x="136" y="80" text-anchor="middle" class="box-title">Agent 进程</text>
+    <text x="136" y="95" text-anchor="middle" class="box-sub">open() / read() / socket()</text>
+
+    <!-- Long direct arrow down -->
+    <line x1="136" y1="102" x2="136" y2="274" stroke="#c95b50" stroke-width="2.4" marker-end="url(#arr-red)"/>
+
+    <!-- Filter chips alongside arrow -->
+    <rect x="28" y="130" width="216" height="58" rx="7" fill="#ffffff" stroke="#e9b4af" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <text x="136" y="150" text-anchor="middle" class="flow-label" style="fill:#9e4238">仅做视图与权限约束，不换内核</text>
+    <text x="136" y="168" text-anchor="middle" class="box-sub">Namespaces · cgroups · seccomp</text>
+    <text x="136" y="182" text-anchor="middle" class="box-sub" style="font-size:10px">（系统调用直接进入宿主机内核）</text>
+
+    <!-- Syscall badge -->
+    <rect x="52" y="206" width="168" height="26" rx="13" fill="#fdf3f2" stroke="#f0c2bd" stroke-width="1"/>
+    <text x="136" y="223" text-anchor="middle" class="flow-mono" style="fill:#b43b30">~350+ syscalls 直通内核</text>
+  </g>
+
+  <!-- ==================== COLUMN 2: gVisor ==================== -->
+  <g transform="translate(324, 74)">
+    <rect width="272" height="278" rx="10" fill="#fcfdfd" stroke="#dfe5e2" stroke-width="1.2"/>
+    <text x="136" y="26" text-anchor="middle" class="col-title">2. 用户态内核</text>
+    <text x="136" y="43" text-anchor="middle" class="col-sub">Google gVisor (runsc)</text>
+
+    <!-- Agent Process -->
+    <rect x="46" y="60" width="180" height="42" rx="7" fill="#e9f4ef" stroke="#9ec9b9" stroke-width="1.2"/>
+    <text x="136" y="80" text-anchor="middle" class="box-title">Agent 进程</text>
+    <text x="136" y="95" text-anchor="middle" class="box-sub">发起常规 Linux 系统调用</text>
+
+    <!-- Arrow 1 -->
+    <line x1="136" y1="102" x2="136" y2="128" stroke="#b87826" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text x="148" y="119" class="flow-label" style="fill:#9a5b13;font-size:10.5px">拦截转交</text>
+
+    <!-- Sentry Box -->
+    <rect x="22" y="132" width="228" height="86" rx="8" fill="#fef9ee" stroke="#ddb878" stroke-width="1.4"/>
+    <text x="136" y="153" text-anchor="middle" class="box-title" style="fill:#874d0d">Sentry（Go 用户态内核替身）</text>
+    <rect x="34" y="164" width="102" height="42" rx="5" fill="#ffffff" stroke="#e9cf9e" stroke-width="1"/>
+    <text x="85" y="182" text-anchor="middle" class="box-sub" style="font-weight:600;fill:#414846">进程 / 内存</text>
+    <text x="85" y="197" text-anchor="middle" class="box-sub" style="font-size:10px">独立网络协议栈</text>
+    <rect x="144" y="164" width="94" height="42" rx="5" fill="#ffffff" stroke="#e9cf9e" stroke-width="1"/>
+    <text x="191" y="182" text-anchor="middle" class="box-sub" style="font-weight:600;fill:#414846">Gofer 代理</text>
+    <text x="191" y="197" text-anchor="middle" class="box-sub" style="font-size:10px">受控文件访问</text>
+
+    <!-- Arrow 2 -->
+    <line x1="136" y1="218" x2="136" y2="274" stroke="#b87826" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <rect x="54" y="232" width="164" height="24" rx="12" fill="#fef9ee" stroke="#e9cf9e" stroke-width="1"/>
+    <text x="136" y="248" text-anchor="middle" class="flow-mono" style="fill:#9a5b13">~50–70 受限基础调用</text>
+  </g>
+
+  <!-- ==================== COLUMN 3: MicroVM ==================== -->
+  <g transform="translate(620, 74)">
+    <rect width="272" height="278" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.6"/>
+    <text x="136" y="26" text-anchor="middle" class="col-title" style="fill:#096d59">3. 微型虚拟机</text>
+    <text x="136" y="43" text-anchor="middle" class="col-sub">Firecracker / Cloud Hypervisor</text>
+
+    <!-- Guest VM Boundary Box -->
+    <rect x="18" y="54" width="236" height="118" rx="8" fill="#ffffff" stroke="#096d59" stroke-width="1.2" stroke-dasharray="4 3"/>
+    <rect x="40" y="62" width="192" height="36" rx="6" fill="#e9f4ef" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="136" y="84" text-anchor="middle" class="box-title">Agent 进程</text>
+
+    <line x1="136" y1="98" x2="136" y2="117" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+    <text x="148" y="112" class="flow-label" style="fill:#096d59;font-size:10.5px">syscall 留在内部</text>
+
+    <rect x="34" y="121" width="204" height="42" rx="6" fill="#096d59"/>
+    <text x="136" y="140" text-anchor="middle" class="box-white">独立 Guest Linux 内核</text>
+    <text x="136" y="155" text-anchor="middle" class="box-white-sub">完整 POSIX 兼容 · 与宿主机解耦</text>
+
+    <!-- Hardware boundary pill -->
+    <rect x="14" y="182" width="244" height="24" rx="5" fill="#181d1c"/>
+    <text x="136" y="198" text-anchor="middle" class="box-white" style="font-size:10.5px;font-weight:600">CPU 硬件边界（VT-x / EPT 锁死内存）</text>
+
+    <!-- VM-Exit arrow through hardware barrier -->
+    <line x1="136" y1="172" x2="136" y2="181" stroke="#096d59" stroke-width="1.8"/>
+    <line x1="136" y1="206" x2="136" y2="222" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <!-- Minimal VMM -->
+    <rect x="14" y="226" width="244" height="32" rx="6" fill="#d9eee6" stroke="#7eb8a5" stroke-width="1.1"/>
+    <text x="136" y="246" text-anchor="middle" class="box-title" style="font-size:11.5px;fill:#096d59">KVM + 极简 VMM（仅处理磁盘/网卡 I/O）</text>
+
+    <line x1="136" y1="258" x2="136" y2="274" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  </g>
+
+  <!-- ==================== Shared Host Kernel Foundation ==================== -->
+  <rect x="28" y="356" width="864" height="46" rx="8" fill="#2c3533"/>
+  <text x="460" y="378" text-anchor="middle" class="box-white" style="font-size:14px">宿主机 Linux 内核（Host Kernel）+ 物理硬件</text>
+  <text x="460" y="394" text-anchor="middle" class="box-white-sub" style="fill:#b9cbc5">数千万行 C 代码，管理整台物理服务器的内存、CPU 与所有租户安全底线</text>
+
+  <!-- ==================== Bottom Attack Surface Summary ==================== -->
+  <!-- Col 1 summary -->
+  <rect x="28" y="414" width="272" height="38" rx="8" fill="#fdf3f2" stroke="#f0c2bd" stroke-width="1"/>
+  <text x="164" y="431" text-anchor="middle" class="pill-risk">暴露面最大：直接面对宿主机内核</text>
+  <text x="164" y="445" text-anchor="middle" class="box-sub" style="font-size:10px">性能近原生 · 适合可信代码</text>
+
+  <!-- Col 2 summary -->
+  <rect x="324" y="414" width="272" height="38" rx="8" fill="#fef9ee" stroke="#e9cf9e" stroke-width="1"/>
+  <text x="460" y="431" text-anchor="middle" class="pill-warn">暴露面大幅收敛：Go 替身先挡一层</text>
+  <text x="460" y="445" text-anchor="middle" class="box-sub" style="font-size:10px">无内核冷启 · 密集小文件 syscall 偏慢</text>
+
+  <!-- Col 3 summary -->
+  <rect x="620" y="414" width="272" height="38" rx="8" fill="#e1f1eb" stroke="#9ec9b9" stroke-width="1"/>
+  <text x="756" y="431" text-anchor="middle" class="pill-good">暴露面最小：硬件页表 + 极简设备</text>
+  <text x="756" y="445" text-anchor="middle" class="box-sub" style="font-size:10px">完整 Linux 兼容 · 云端不可信 Agent 主力</text>
+</svg>

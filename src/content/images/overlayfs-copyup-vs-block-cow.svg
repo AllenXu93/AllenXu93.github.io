@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 340" width="920" height="340" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #58605e; }
+      .col-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; fill: #181d1c; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #58605e; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px; font-weight: 600; }
+      .risk { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #b43b30; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #096d59; }
+    </style>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#c95b50"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="918" height="338" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="34" class="title">往 1 GB 大文件末尾改 1 个字节：OverlayFS Copy-Up vs 块级 CoW</text>
+  <text x="28" y="54" class="subtitle">文件级写时复制的最小粒度是“整份文件”，块级写时复制的最小粒度是“单个 4 KB / 64 KB 数据块”</text>
+
+  <!-- ==================== LEFT: OverlayFS Copy-Up ==================== -->
+  <g transform="translate(28, 76)">
+    <rect width="420" height="236" rx="10" fill="#fffafa" stroke="#e9b4af" stroke-width="1.4"/>
+    <text x="20" y="28" class="col-title" style="fill:#b43b30">OverlayFS 文件级 Copy-Up（写放大）</text>
+
+    <!-- upperdir -->
+    <rect x="20" y="44" width="380" height="58" rx="7" fill="#fdf3f2" stroke="#e9b4af" stroke-width="1.1"/>
+    <text x="34" y="63" class="box-title" style="fill:#9e4238">upperdir/（沙箱可写层）</text>
+    <rect x="34" y="72" width="352" height="22" rx="4" fill="#d96b60"/>
+    <text x="210" y="87" text-anchor="middle" style="font-family:-apple-system,'PingFang SC',sans-serif;font-size:10.5px;font-weight:700;fill:#ffffff">同步完整拷入整份 1 GB test.db + 改写末尾 1 B</text>
+
+    <!-- Up arrow -->
+    <line x1="88" y1="138" x2="88" y2="106" stroke="#c95b50" stroke-width="2.2" marker-end="url(#arr-red)"/>
+    <rect x="104" y="110" width="212" height="22" rx="11" fill="#ffffff" stroke="#e9b4af" stroke-width="1"/>
+    <text x="210" y="125" text-anchor="middle" class="risk" style="font-size:10px">ovl_copy_up() 同步阻塞拷贝 1 GB</text>
+
+    <!-- lowerdir -->
+    <rect x="20" y="142" width="380" height="46" rx="7" fill="#f3f6f5" stroke="#cdd6d2" stroke-width="1.1"/>
+    <text x="34" y="160" class="box-title">lowerdir/（只读镜像层，如 EROFS）</text>
+    <text x="34" y="177" class="box-sub">原 1 GB test.db（跨文件系统无法 Reflink，必触发真拷贝）</text>
+
+    <!-- Result -->
+    <text x="20" y="212" class="risk">后果：open() 卡顿数秒 · 50 并发写盘 50 GB · 缓存裂变</text>
+  </g>
+
+  <!-- ==================== RIGHT: Block-level CoW ==================== -->
+  <g transform="translate(472, 76)">
+    <rect width="420" height="236" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.5"/>
+    <text x="20" y="28" class="col-title" style="fill:#096d59">块级 CoW（OverlayBD LSMT / XFS FICLONE）</text>
+
+    <!-- Writable Delta Layer -->
+    <rect x="20" y="44" width="380" height="58" rx="7" fill="#e9f4ef" stroke="#7eb8a5" stroke-width="1.1"/>
+    <text x="34" y="63" class="box-title" style="fill:#096d59">私有增量块层（稀疏写日志 / 新分配 Extent）</text>
+    <!-- Mostly empty, only 1 small block -->
+    <rect x="34" y="72" width="308" height="22" rx="4" fill="#ffffff" stroke="#b7dcd0" stroke-width="1" stroke-dasharray="3 2"/>
+    <text x="188" y="87" text-anchor="middle" class="box-sub" style="font-size:10px">前 999.9 MB 零拷贝（继续穿透读底层）</text>
+    <rect x="346" y="72" width="40" height="22" rx="4" fill="#096d59"/>
+    <text x="366" y="87" text-anchor="middle" style="font-family:ui-monospace,monospace;font-size:10px;font-weight:700;fill:#ffffff">4 KB</text>
+
+    <!-- Targeted block redirect arrow -->
+    <line x1="366" y1="138" x2="366" y2="106" stroke="#096d59" stroke-width="2.2" marker-end="url(#arr-teal)"/>
+    <rect x="172" y="110" width="184" height="22" rx="11" fill="#ffffff" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="264" y="125" text-anchor="middle" class="good" style="font-size:10px">仅分裂重定向末尾 1 个块</text>
+
+    <!-- Read-only Base Blocks -->
+    <rect x="20" y="142" width="380" height="46" rx="7" fill="#f3f6f5" stroke="#cdd6d2" stroke-width="1.1"/>
+    <text x="34" y="160" class="box-title">只读共享底座块（Base zfile / ext4）</text>
+    <text x="34" y="177" class="box-sub">原 1 GB test.db 纹丝不动，所有未改写扇区继续被多沙箱共享</text>
+
+    <!-- Result -->
+    <text x="20" y="212" class="good">收益：改 1 字节只分配 1 个块 · 亚毫秒级响应 · 几乎零写放大</text>
+  </g>
+</svg>

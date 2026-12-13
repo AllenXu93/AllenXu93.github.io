@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 440" width="920" height="440" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #58605e; }
+      .col-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; fill: #181d1c; }
+      .col-sub { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 11px; fill: #58605e; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; font-weight: 600; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #096d59; }
+      .warn { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #9a5b13; }
+      .risk { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #b43b30; }
+    </style>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#c95b50"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#58605e"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="918" height="438" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="34" class="title">块级懒加载演进：早期 DADI（TCMU / SCSI）vs 现代 OverlayBD + ublk</text>
+  <text x="28" y="54" class="subtitle">两者共用 LSMT 分层块格式（跳过 OverlayFS）；ublk 砍掉沉重 SCSI 栈，用“倒转 io_uring”实现 Per-CPU 无锁派单</text>
+
+  <!-- ==================== LEFT: Early DADI / TCMU ==================== -->
+  <g transform="translate(28, 74)">
+    <rect width="420" height="338" rx="10" fill="#fffafa" stroke="#e9b4af" stroke-width="1.4"/>
+    <text x="20" y="28" class="col-title" style="fill:#b43b30">老一代：DADI / OverlayBD + TCMU</text>
+    <text x="20" y="45" class="col-sub">2020 USENIX ATC · 借道内核 SCSI Target 栈</text>
+
+    <!-- Container ext4 -->
+    <rect x="20" y="58" width="380" height="34" rx="6" fill="#ffffff" stroke="#e9b4af" stroke-width="1.1"/>
+    <text x="210" y="79" text-anchor="middle" class="box-title">原生 ext4 挂载虚拟块盘 /dev/sdX（跳过 OverlayFS）</text>
+
+    <line x1="210" y1="92" x2="210" y2="108" stroke="#c95b50" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+    <!-- Heavy SCSI + TCMU stack -->
+    <rect x="20" y="112" width="380" height="84" rx="8" fill="#fdf3f2" stroke="#e9b4af" stroke-width="1.2"/>
+    <text x="34" y="131" class="risk">宿主机内核：沉重的 SCSI 协议栈（瓶颈所在）</text>
+    <rect x="34" y="140" width="168" height="44" rx="5" fill="#ffffff" stroke="#f0c2bd" stroke-width="1"/>
+    <text x="118" y="159" text-anchor="middle" class="box-title" style="font-size:11px;fill:#9e4238">Block 层 → SCSI 中间层</text>
+    <text x="118" y="175" text-anchor="middle" class="box-sub" style="font-size:9.5px">硬封装成 SCSI CDB 指令</text>
+
+    <line x1="202" y1="162" x2="218" y2="162" stroke="#c95b50" stroke-width="1.6" marker-end="url(#arr-red)"/>
+
+    <rect x="222" y="140" width="164" height="44" rx="5" fill="#ffffff" stroke="#f0c2bd" stroke-width="1"/>
+    <text x="304" y="159" text-anchor="middle" class="box-title" style="font-size:11px;fill:#9e4238">tcm_loop + TCMU Ring</text>
+    <text x="304" y="175" text-anchor="middle" class="box-sub" style="font-size:9.5px">高并发锁竞争 · 难对齐 blk-mq</text>
+
+    <line x1="210" y1="196" x2="210" y2="216" stroke="#c95b50" stroke-width="1.8" marker-end="url(#arr-red)"/>
+    <text x="220" y="210" class="risk" style="font-size:10px">唤醒用户态进程</text>
+
+    <!-- Userspace overlaybd-tcmu -->
+    <rect x="20" y="220" width="380" height="72" rx="8" fill="#ffffff" stroke="#cdd6d2" stroke-width="1.2"/>
+    <text x="210" y="240" text-anchor="middle" class="box-title">用户态 overlaybd-tcmu（LSMT 多层块树索引）</text>
+    <rect x="34" y="250" width="166" height="30" rx="5" fill="#eef4f2"/>
+    <text x="117" y="269" text-anchor="middle" class="box-sub" style="font-weight:600;fill:#2c3533">命中本地缓存直读</text>
+    <rect x="210" y="250" width="176" height="30" rx="5" fill="#fef9ee" stroke="#e9cf9e" stroke-width="1"/>
+    <text x="298" y="269" text-anchor="middle" class="warn" style="font-size:10.5px">未命中：远端 / P2P 拉 64 KB</text>
+
+    <!-- Bottom summary -->
+    <rect x="20" y="302" width="380" height="24" rx="5" fill="#fdf3f2"/>
+    <text x="210" y="318" text-anchor="middle" class="risk" style="font-size:10.5px">痛点：白走 SCSI 栈 · 千盘挂载锁竞争 · 卡死易拖出宿主机 D 状态</text>
+  </g>
+
+  <!-- ==================== RIGHT: Modern OverlayBD + ublk ==================== -->
+  <g transform="translate(472, 74)">
+    <rect width="420" height="338" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.6"/>
+    <text x="20" y="28" class="col-title" style="fill:#096d59">新一代：OverlayBD + ublk（Linux 6.0+）</text>
+    <text x="20" y="45" class="col-sub">AgentENV / DSec MicroVM 主力路线</text>
+
+    <!-- Firecracker Guest -->
+    <rect x="20" y="58" width="380" height="34" rx="6" fill="#ffffff" stroke="#b7dcd0" stroke-width="1.1"/>
+    <text x="210" y="79" text-anchor="middle" class="box-title">MicroVM（Guest ext4 → virtio-blk 读 /dev/ublkb0）</text>
+
+    <line x1="210" y1="92" x2="210" y2="108" stroke="#58605e" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+
+    <!-- Modern Kernel ublk Zone -->
+    <rect x="20" y="112" width="380" height="72" rx="8" fill="#e9f4ef" stroke="#096d59" stroke-width="1.3"/>
+    <text x="34" y="131" class="good">宿主机内核：blk-mq + ublk 驱动（彻底砍掉 SCSI 栈）</text>
+    <rect x="34" y="140" width="352" height="34" rx="6" fill="#096d59"/>
+    <text x="210" y="161" text-anchor="middle" class="white-title">倒转 io_uring：内核按 Per-CPU 无锁队列直接向用户态派单</text>
+
+    <!-- Bidirectional ring arrows -->
+    <line x1="150" y1="184" x2="150" y2="214" stroke="#096d59" stroke-width="1.9" marker-end="url(#arr-teal)"/>
+    <text x="140" y="203" text-anchor="end" class="good" style="font-size:10px">共享内存环派单</text>
+    <line x1="270" y1="216" x2="270" y2="186" stroke="#096d59" stroke-width="1.9" marker-end="url(#arr-teal)"/>
+    <text x="280" y="199" class="mono" style="fill:#096d59">COMMIT_AND_FETCH</text>
+    <text x="280" y="211" class="box-sub" style="font-size:9.5px">交卷+领单合二为一</text>
+
+    <!-- Userspace OverlayBD -->
+    <rect x="20" y="220" width="380" height="72" rx="8" fill="#ffffff" stroke="#096d59" stroke-width="1.2"/>
+    <text x="210" y="240" text-anchor="middle" class="box-title" style="fill:#096d59">用户态 OverlayBD 引擎（LSMT 稀疏块树）</text>
+    <rect x="34" y="250" width="166" height="30" rx="5" fill="#e9f4ef"/>
+    <text x="117" y="269" text-anchor="middle" class="good" style="font-size:10.5px">命中本地 NVMe LRU 缓存</text>
+    <rect x="210" y="250" width="176" height="30" rx="5" fill="#fef9ee" stroke="#e9cf9e" stroke-width="1"/>
+    <text x="298" y="269" text-anchor="middle" class="warn" style="font-size:10.5px">未命中：拉 64 KB zfile 块</text>
+
+    <!-- Bottom summary -->
+    <rect x="20" y="302" width="380" height="24" rx="5" fill="#e1f1eb"/>
+    <text x="210" y="318" text-anchor="middle" class="good" style="font-size:10.5px">收益：系统调用减半 · 无全局锁高并发 · 内置超时与故障恢复</text>
+  </g>
+</svg>
