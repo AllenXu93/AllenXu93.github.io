@@ -29,9 +29,17 @@ const groups = [
       title: '沙箱介绍',
       summary: '从虚拟化演进讲起，拆解 AI Agent 沙箱在运行时隔离、控制面调度、零凭据网络、大镜像按需加载与快照超卖上的核心架构，并横向梳理业界代表方案。',
     }, {
+      slug: 'sandbox-runtimes',
+      title: '沙箱运行时全景：从 bwrap、Wasm、容器到 MicroVM',
+      summary: '按从轻到重的六阶光谱梳理进程沙箱（bwrap/Seatbelt）、Wasm/V8、容器、gVisor、MicroVM 与全功能 VM，并深拆 Firecracker、Cloud Hypervisor 及 Rust 虚拟化家族的差异与取舍。',
+    }, {
       slug: 'sandbox-image-loading',
       title: '深入沙箱与 Linux 内核（一）：5–15 GB 大镜像如何做到按需秒开？',
       summary: '从 OCI 镜像结构与系统加载讲起，拆解文件级（FUSE → EROFS over fscache）与块级（DADI/TCMU → OverlayBD + ublk）两条懒加载路线，以及 AI 沙箱场景下的 Copy-Up 与 MicroVM 重复内存破局。',
+    }, {
+      slug: 'sandbox-memory-and-snapshot',
+      title: '深入沙箱与 Linux 内核（二）：内存快照、瞬时分叉与高密度超卖',
+      summary: '拆解 MicroVM 内存恢复的三重境界（Copy / MAP_PRIVATE / userfaultfd）、内存与磁盘同步 Fork 机制，以及用 virtio-pmem、气球/FPR 与 DAMON 打破虚拟化语义鸿沟实现高密度超卖。',
     }],
   },
   {

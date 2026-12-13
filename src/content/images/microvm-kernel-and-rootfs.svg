@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #58605e; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .white-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #d9eee6; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; font-weight: 600; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 600; fill: #096d59; }
+    </style>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#58605e"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="918" height="418" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="34" class="title">Docker 镜像没有内核，MicroVM 怎么靠它开机？（内核与 rootfs 双线分发）</text>
+  <text x="28" y="54" class="subtitle">Guest 内核属于平台底座、全机共享；业务 Docker 镜像只提供 rootfs，由 CH 直接挂目录、Firecracker 转成块盘</text>
+
+  <!-- ==================== TOP: Two Separate Distribution Lines ==================== -->
+  <!-- Line 1: Platform Kernel -->
+  <g transform="translate(28, 74)">
+    <rect width="420" height="84" rx="10" fill="#2c3533"/>
+    <text x="18" y="25" class="white-title">分发线 ①：平台侧固定内核（1~3 个版本，极少变化）</text>
+    <text x="18" y="45" class="white-sub">裁剪好的 vmlinux（20–30 MB）+ 极小 initrd / Guest Agent（PID 1）</text>
+    <rect x="18" y="54" width="384" height="20" rx="4" fill="#3f4c49"/>
+    <text x="210" y="68" text-anchor="middle" class="white-sub" style="fill:#ffffff">随 DaemonSet / 节点包 / S3 缓存铺到宿主机 /var/lib/kernels/ 全机共享</text>
+  </g>
+
+  <!-- Line 2: Business Docker Image -->
+  <g transform="translate(472, 74)">
+    <rect width="420" height="84" rx="10" fill="#e9f4ef" stroke="#096d59" stroke-width="1.3"/>
+    <text x="18" y="25" class="box-title" style="fill:#096d59">分发线 ②：业务侧 Docker 镜像（成千上万个，高频变化）</text>
+    <text x="18" y="45" class="box-sub" style="fill:#1f4d40">开发者照常写 Dockerfile → 推到 OCI 镜像仓库（仅含 rootfs 文件树）</text>
+    <rect x="18" y="54" width="384" height="20" rx="4" fill="#ffffff" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="210" y="68" text-anchor="middle" class="good" style="font-size:10px">开机时由宿主机 VMM 通过 Direct Boot 把 ① 和 ② 拼在一起启动</text>
+  </g>
+
+  <!-- Connecting arrows down to CH and Firecracker -->
+  <!-- Kernel -> CH & Firecracker -->
+  <path d="M 160 158 L 160 192" stroke="#58605e" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <path d="M 320 158 L 320 174 L 560 174 L 560 192" stroke="#58605e" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-slate)"/>
+
+  <!-- Docker rootfs -> CH & Firecracker -->
+  <path d="M 600 158 L 600 170 L 340 170 L 340 192" stroke="#096d59" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#arr-teal)"/>
+  <path d="M 760 158 L 760 192" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+  <!-- ==================== BOTTOM LEFT: Cloud Hypervisor ==================== -->
+  <g transform="translate(28, 196)">
+    <rect width="420" height="198" rx="10" fill="#f9fbfa" stroke="#414846" stroke-width="1.4"/>
+    <rect x="0" y="0" width="420" height="34" rx="10" fill="#3a4542"/>
+    <rect x="0" y="18" width="420" height="16" fill="#3a4542"/>
+    <text x="210" y="21" text-anchor="middle" class="white-title">Cloud Hypervisor（CH）：直接吃宿主机目录</text>
+
+    <rect x="18" y="46" width="384" height="44" rx="6" fill="#ffffff" stroke="#cdd6d2" stroke-width="1"/>
+    <text x="30" y="64" class="box-title" style="font-size:11.5px">1. 宿主机解压 OCI 层 → OverlayFS 拼目录</text>
+    <text x="30" y="80" class="box-sub">通过 virtiofsd（或 inline-virtio-fs）直接共享 /run/sb/merged/</text>
+
+    <rect x="18" y="98" width="384" height="44" rx="6" fill="#ffffff" stroke="#cdd6d2" stroke-width="1"/>
+    <text x="30" y="116" class="box-title" style="font-size:11.5px">2. 固定 vmlinux + initrd（PID 1）直接引导</text>
+    <text x="30" y="132" class="box-sub">initrd 里的 Agent 挂上 virtio-fs → chroot 切进业务目录跑进程</text>
+
+    <rect x="18" y="152" width="384" height="32" rx="6" fill="#eef2f0"/>
+    <text x="210" y="172" text-anchor="middle" class="box-title" style="font-size:11px;fill:#2c3533">特点：无需转 ext4 块盘，也不需要修改业务 Docker 镜像</text>
+  </g>
+
+  <!-- ==================== BOTTOM RIGHT: Firecracker ==================== -->
+  <g transform="translate(472, 196)">
+    <rect width="420" height="198" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.6"/>
+    <rect x="0" y="0" width="420" height="34" rx="10" fill="#096d59"/>
+    <rect x="0" y="18" width="420" height="16" fill="#096d59"/>
+    <text x="210" y="21" text-anchor="middle" class="white-title">Firecracker：把 Docker 镜像变成块盘（/dev/vda）</text>
+
+    <rect x="18" y="46" width="384" height="44" rx="6" fill="#ffffff" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="30" y="64" class="box-title" style="font-size:11.5px;fill:#096d59">方式 A：离线转 ext4 块盘 + 克隆（E2B / CubeSandbox）</text>
+    <text x="30" y="80" class="box-sub">构建期塞入 PID 1 代理 + mkfs.ext4 -d → 运行期 FICLONE 克隆挂载</text>
+
+    <rect x="18" y="98" width="384" height="44" rx="6" fill="#ffffff" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="30" y="116" class="box-title" style="font-size:11.5px;fill:#096d59">方式 B：转 OverlayBD + ublk 懒加载（AgentENV / DSec）</text>
+    <text x="30" y="132" class="box-sub">转 64 KB 块格式 → 宿主机暴露 /dev/ublkb0 当作裸盘挂进 virtio-blk</text>
+
+    <rect x="18" y="152" width="384" height="32" rx="6" fill="#e1f1eb"/>
+    <text x="210" y="172" text-anchor="middle" class="good" style="font-size:11px">也可配独立小底座盘/initrd 跑 PID 1，做到零侵入原 Docker 镜像</text>
+  </g>
+</svg>

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 385" width="920" height="385" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #58605e; }
+      .col-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; fill: #181d1c; }
+      .col-sub { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px; fill: #58605e; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #ffffff; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 600; fill: #096d59; }
+      .warn { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 600; fill: #9a5b13; }
+    </style>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#58605e"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="918" height="383" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="34" class="title">完整沙箱 Fork 必须“内存 + 磁盘”同步分叉：单机极速 vs 跨机树状</text>
+  <text x="28" y="54" class="subtitle">内存里的文件系统缓存与磁盘扇区强绑定在同一时间点——只分内存不分盘会写烂文件系统，全量拷盘会毁掉毫秒级恢复</text>
+
+  <!-- ==================== LEFT: Single-Node Instant Fork ==================== -->
+  <g transform="translate(28, 74)">
+    <rect width="420" height="284" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.5"/>
+    <text x="20" y="28" class="col-title" style="fill:#096d59">模式 A：单机极速 Fork（几毫秒内完成）</text>
+    <text x="20" y="45" class="col-sub">代表：Firecracker 本地快照 / CubeSandbox（CubeCoW）</text>
+
+    <!-- Parent Snapshot -->
+    <rect x="20" y="58" width="380" height="54" rx="7" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="34" y="77" class="box-title">同一宿主机上的父快照（冻结瞬间）</text>
+    <rect x="34" y="84" width="166" height="20" rx="4" fill="#e9f4ef"/>
+    <text x="117" y="98" text-anchor="middle" class="good" style="font-size:10px">内存镜像 mem.bin + vmstate</text>
+    <rect x="210" y="84" width="176" height="20" rx="4" fill="#eef2f0"/>
+    <text x="298" y="98" text-anchor="middle" class="box-sub" style="font-size:10px;font-weight:600">只读磁盘 base.ext4（XFS）</text>
+
+    <!-- Fork arrows -->
+    <line x1="117" y1="112" x2="117" y2="146" stroke="#096d59" stroke-width="1.9" marker-end="url(#arr-teal)"/>
+    <line x1="298" y1="112" x2="298" y2="146" stroke="#58605e" stroke-width="1.9" marker-end="url(#arr-slate)"/>
+    <rect x="46" y="119" width="142" height="20" rx="10" fill="#ffffff" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="117" y="133" text-anchor="middle" class="good" style="font-size:9.5px">MAP_PRIVATE 零拷贝共享</text>
+    <rect x="220" y="119" width="156" height="20" rx="10" fill="#ffffff" stroke="#cdd6d2" stroke-width="1"/>
+    <text x="298" y="133" text-anchor="middle" class="box-sub" style="font-size:9.5px;font-weight:600">FICLONE O(1) 复制指针</text>
+
+    <!-- Child Sandboxes -->
+    <rect x="20" y="150" width="182" height="72" rx="7" fill="#ffffff" stroke="#096d59" stroke-width="1.2"/>
+    <text x="111" y="170" text-anchor="middle" class="box-title" style="fill:#096d59">子沙箱 #1（方案 A）</text>
+    <text x="111" y="188" text-anchor="middle" class="box-sub">内存改页自动 CoW 分裂</text>
+    <text x="111" y="204" text-anchor="middle" class="box-sub">磁盘改块才分新 4 KB Extent</text>
+
+    <rect x="218" y="150" width="182" height="72" rx="7" fill="#ffffff" stroke="#096d59" stroke-width="1.2"/>
+    <text x="309" y="170" text-anchor="middle" class="box-title" style="fill:#096d59">子沙箱 #2（方案 B）</text>
+    <text x="309" y="188" text-anchor="middle" class="box-sub">与 #1 完全互不干扰</text>
+    <text x="309" y="204" text-anchor="middle" class="box-sub">随时毫秒级“悔棋回滚”</text>
+
+    <!-- Summary -->
+    <rect x="20" y="236" width="380" height="34" rx="6" fill="#e1f1eb"/>
+    <text x="210" y="251" text-anchor="middle" class="good">优点：内存与磁盘双双零拷贝 · 极简极快</text>
+    <text x="210" y="264" text-anchor="middle" class="box-sub" style="font-size:9.5px">局限：受限于单台宿主机容量与文件系统（需 XFS reflink / Btrfs / APFS）</text>
+  </g>
+
+  <!-- ==================== RIGHT: Cross-Node Tree Fork ==================== -->
+  <g transform="translate(472, 74)">
+    <rect width="420" height="284" rx="10" fill="#f9fbfa" stroke="#414846" stroke-width="1.4"/>
+    <text x="20" y="28" class="col-title">模式 B：跨物理机树状 Fork（亚 50 ms）</text>
+    <text x="20" y="45" class="col-sub">代表：AgentENV / DSec（大规模 RL 多分支探索）</text>
+
+    <!-- Node A Step 5 Diff Snapshot -->
+    <rect x="20" y="58" width="380" height="54" rx="7" fill="#2c3533"/>
+    <text x="210" y="77" text-anchor="middle" class="white-title">节点 A 运行至第 5 步 → 仅导出增量（Diff Snapshot）</text>
+    <text x="210" y="96" text-anchor="middle" style="font-family:-apple-system,'PingFang SC',sans-serif;font-size:10px;fill:#d9eee6">内存：KVM 脏页增量 + 磁盘：OverlayBD 稀疏块（均仅几 MB）</text>
+
+    <!-- Push to Remote -->
+    <line x1="210" y1="112" x2="210" y2="132" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <rect x="64" y="136" width="292" height="30" rx="6" fill="#e9f4ef" stroke="#096d59" stroke-width="1.2"/>
+    <text x="210" y="155" text-anchor="middle" class="good">远端对象存储 S3 / 高速分布式存储 3FS</text>
+
+    <!-- Fan out to Nodes B, C, D -->
+    <path d="M 210 166 L 210 176 L 80 176 L 80 190" stroke="#096d59" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+    <line x1="210" y1="166" x2="210" y2="190" stroke="#096d59" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+    <path d="M 210 166 L 210 176 L 340 176 L 340 190" stroke="#096d59" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+    <!-- Nodes B, C, D -->
+    <rect x="20" y="194" width="118" height="34" rx="6" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="79" y="210" text-anchor="middle" class="box-title" style="font-size:11px">物理机 B</text>
+    <text x="79" y="223" text-anchor="middle" class="box-sub" style="font-size:9.5px">UFFD + ublk 续跑</text>
+
+    <rect x="151" y="194" width="118" height="34" rx="6" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="210" y="210" text-anchor="middle" class="box-title" style="font-size:11px">物理机 C</text>
+    <text x="210" y="223" text-anchor="middle" class="box-sub" style="font-size:9.5px">UFFD + ublk 续跑</text>
+
+    <rect x="282" y="194" width="118" height="34" rx="6" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="341" y="210" text-anchor="middle" class="box-title" style="font-size:11px">物理机 D</text>
+    <text x="341" y="223" text-anchor="middle" class="box-sub" style="font-size:9.5px">UFFD + ublk 续跑</text>
+
+    <!-- Summary -->
+    <rect x="20" y="236" width="380" height="34" rx="6" fill="#eef2f0"/>
+    <text x="210" y="251" text-anchor="middle" class="box-title" style="font-size:10.5px;fill:#2c3533">优点：突破单机算力上限 · 天然支持无限代树状分支</text>
+    <text x="210" y="264" text-anchor="middle" class="box-sub" style="font-size:9.5px">对比传统 OverlayFS：免去休眠打包 .tar 与唤醒全量 untar 的线性瓶颈</text>
+  </g>
+</svg>

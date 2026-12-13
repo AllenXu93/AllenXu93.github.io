@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #58605e; }
+      .col-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 14px; font-weight: 700; fill: #181d1c; }
+      .col-sub { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px; fill: #58605e; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #ffffff; }
+      .white-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #d9eee6; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; font-weight: 600; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 600; fill: #096d59; }
+      .warn { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 600; fill: #9a5b13; }
+      .risk { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 600; fill: #b43b30; }
+    </style>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#c95b50"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b87826"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="918" height="428" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="34" class="title">MicroVM 内存快照恢复的三重境界：Copy vs MAP_PRIVATE vs userfaultfd</text>
+  <text x="28" y="54" class="subtitle">核心权衡：全量预读慢且占双倍内存；本地热快照选 MAP_PRIVATE 零拷贝共享；远端大快照与跨机 Fork 靠 UFFD 按需缺页</text>
+
+  <!-- ==================== COL 1: Sync Copy ==================== -->
+  <g transform="translate(28, 74)">
+    <rect width="272" height="328" rx="10" fill="#fffafa" stroke="#e9b4af" stroke-width="1.3"/>
+    <text x="136" y="27" text-anchor="middle" class="col-title" style="fill:#b43b30">1. 同步 Copy（全量拷贝）</text>
+    <text x="136" y="44" text-anchor="middle" class="col-sub">Eager Read · CH 兼容回退模式</text>
+
+    <rect x="18" y="60" width="236" height="42" rx="6" fill="#ffffff" stroke="#f0c2bd" stroke-width="1"/>
+    <text x="136" y="79" text-anchor="middle" class="box-title">本地 mem.bin（例如 2 GB）</text>
+    <text x="136" y="95" text-anchor="middle" class="box-sub">读进宿主机 Page Cache（第 1 份）</text>
+
+    <line x1="136" y1="102" x2="136" y2="128" stroke="#c95b50" stroke-width="2" marker-end="url(#arr-red)"/>
+    <text x="146" y="120" class="risk" style="font-size:10px">100% 字节全量拷完</text>
+
+    <rect x="18" y="132" width="236" height="52" rx="6" fill="#fdf3f2" stroke="#e9b4af" stroke-width="1.1"/>
+    <text x="136" y="153" text-anchor="middle" class="box-title" style="fill:#9e4238">新建 Guest 匿名内存（第 2 份）</text>
+    <text x="136" y="170" text-anchor="middle" class="box-sub">必须等 2 GB 全部拷完才允许启动</text>
+
+    <line x1="136" y1="184" x2="136" y2="206" stroke="#c95b50" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+    <rect x="46" y="210" width="180" height="34" rx="6" fill="#3a4542"/>
+    <text x="136" y="231" text-anchor="middle" class="white-title">延迟很久后才 KVM_RUN</text>
+
+    <rect x="18" y="260" width="236" height="52" rx="7" fill="#fdf3f2" stroke="#f0c2bd" stroke-width="1"/>
+    <text x="136" y="279" text-anchor="middle" class="risk">痛点：延迟随内存线性暴涨</text>
+    <text x="136" y="297" text-anchor="middle" class="box-sub">易产生双倍内存峰值，多开不共享页</text>
+  </g>
+
+  <!-- ==================== COL 2: mmap(MAP_PRIVATE) ==================== -->
+  <g transform="translate(324, 74)">
+    <rect width="272" height="328" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.5"/>
+    <text x="136" y="27" text-anchor="middle" class="col-title" style="fill:#096d59">2. mmap(MAP_PRIVATE)</text>
+    <text x="136" y="44" text-anchor="middle" class="col-sub">Firecracker 默认 · 内核态 CoW</text>
+
+    <rect x="18" y="60" width="236" height="42" rx="6" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="136" y="79" text-anchor="middle" class="box-title">本地 mem.bin（必须在本地盘）</text>
+    <text x="136" y="95" text-anchor="middle" class="box-sub">同机多 VM 零拷贝共享宿主机页缓存</text>
+
+    <line x1="136" y1="102" x2="136" y2="128" stroke="#096d59" stroke-width="2" marker-end="url(#arr-teal)"/>
+    <text x="146" y="120" class="good" style="font-size:10px">&lt;1 ms 建虚拟映射</text>
+
+    <rect x="18" y="132" width="236" height="52" rx="6" fill="#096d59"/>
+    <text x="136" y="153" text-anchor="middle" class="white-title">立刻 KVM_RUN（几毫秒起飞！）</text>
+    <text x="136" y="170" text-anchor="middle" class="white-sub">只读走内核缺页共享 · 写时自动 CoW 分裂</text>
+
+    <line x1="136" y1="184" x2="136" y2="206" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <rect x="18" y="210" width="236" height="36" rx="6" fill="#e9f4ef" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="136" y="232" text-anchor="middle" class="good">0 次用户态切换 · 50 台 VM 共享只读页</text>
+
+    <rect x="18" y="260" width="236" height="52" rx="7" fill="#fef9ee" stroke="#e9cf9e" stroke-width="1"/>
+    <text x="136" y="279" text-anchor="middle" class="warn">边界：强依赖快照完整躺在本地盘</text>
+    <text x="136" y="297" text-anchor="middle" class="box-sub">无法跨节点从 S3 或源物理机流式拉页</text>
+  </g>
+
+  <!-- ==================== COL 3: userfaultfd (UFFD) ==================== -->
+  <g transform="translate(620, 74)">
+    <rect width="272" height="328" rx="10" fill="#f9fbfa" stroke="#414846" stroke-width="1.5"/>
+    <text x="136" y="27" text-anchor="middle" class="col-title">3. userfaultfd（UFFD）</text>
+    <text x="136" y="44" text-anchor="middle" class="col-sub">用户态接管缺页 · E2B / DSec 跨机</text>
+
+    <rect x="18" y="58" width="236" height="40" rx="6" fill="#2c3533"/>
+    <text x="136" y="75" text-anchor="middle" class="white-title">空匿名内存 + 注册 uffd 立刻起跑</text>
+    <text x="136" y="90" text-anchor="middle" class="white-sub">初期往往只触碰 ~5% 内存页</text>
+
+    <line x1="136" y1="98" x2="136" y2="118" stroke="#b87826" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+    <text x="144" y="112" class="warn" style="font-size:9.5px">缺页暂停 vCPU</text>
+
+    <rect x="18" y="122" width="236" height="40" rx="6" fill="#fef9ee" stroke="#ddb878" stroke-width="1.2"/>
+    <text x="136" y="140" text-anchor="middle" class="box-title" style="fill:#874d0d">内核经 uffd_fd 通知用户态 Handler</text>
+    <text x="136" y="155" text-anchor="middle" class="box-sub">“内存界的 FUSE / ublk”</text>
+
+    <line x1="136" y1="162" x2="136" y2="182" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <rect x="18" y="186" width="236" height="58" rx="6" fill="#ffffff" stroke="#096d59" stroke-width="1.2"/>
+    <text x="136" y="204" text-anchor="middle" class="box-title" style="fill:#096d59">从 S3 / 3FS / 源节点按需拉 4 KB</text>
+    <text x="136" y="220" text-anchor="middle" class="mono" style="fill:#414846">全零页 → UFFDIO_ZEROPAGE</text>
+    <text x="136" y="235" text-anchor="middle" class="mono" style="fill:#096d59">非零页 → UFFDIO_COPY / CONTINUE</text>
+
+    <rect x="18" y="260" width="236" height="52" rx="7" fill="#e1f1eb" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="136" y="279" text-anchor="middle" class="good">优势：远端大快照 / 跨机热 Fork 秒起</text>
+    <text x="136" y="297" text-anchor="middle" class="box-sub">需处理多开去重、限流预取与重播熵</text>
+  </g>
+</svg>

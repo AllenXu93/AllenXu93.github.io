@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #58605e; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; fill: #ffffff; }
+      .white-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #d9eee6; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; font-weight: 600; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #096d59; }
+      .pill { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 600; fill: #414846; }
+    </style>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+    <marker id="arr-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#58605e"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="918" height="418" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="34" class="title">Rust 轻量虚拟化家族谱系：从 crosvm、rust-vmm 到 Firecracker 与 Cloud Hypervisor</text>
+  <text x="28" y="54" class="subtitle">同宗同源的底层 Rust 基因，分叉出“极致极简微沙箱”与“现代云原生多面手”两条清晰定位</text>
+
+  <!-- ==================== TOP: Lineage Flow ==================== -->
+  <!-- crosvm -->
+  <g transform="translate(28, 74)">
+    <rect width="206" height="72" rx="8" fill="#f9fbfa" stroke="#9ab2a9" stroke-width="1.2"/>
+    <text x="103" y="24" text-anchor="middle" class="box-title">crosvm（Google）</text>
+    <text x="103" y="42" text-anchor="middle" class="box-sub">ChromeOS 鼻祖 · 首个生产级</text>
+    <text x="103" y="58" text-anchor="middle" class="box-sub">Rust 编写的 KVM 轻量 VMM</text>
+  </g>
+
+  <!-- Arrow crosvm -> rust-vmm -->
+  <line x1="234" y1="110" x2="298" y2="110" stroke="#58605e" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <text x="266" y="102" text-anchor="middle" class="box-sub" style="font-size:9.5px">联合抽象</text>
+
+  <!-- rust-vmm -->
+  <g transform="translate(304, 74)">
+    <rect width="312" height="72" rx="8" fill="#096d59"/>
+    <text x="156" y="24" text-anchor="middle" class="white-title">rust-vmm 公共积木库（2018 年底发起）</text>
+    <text x="156" y="42" text-anchor="middle" class="white-sub">AWS / Google / Intel / Red Hat 共建</text>
+    <text x="156" y="58" text-anchor="middle" class="white-sub">kvm-ioctls · vm-memory · linux-loader · virtio</text>
+  </g>
+
+  <!-- Arrow rust-vmm -> sibling projects -->
+  <line x1="616" y1="110" x2="660" y2="110" stroke="#58605e" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+
+  <!-- Other rust-vmm siblings -->
+  <g transform="translate(666, 74)">
+    <rect width="226" height="72" rx="8" fill="#f4f8f6" stroke="#b7dcd0" stroke-width="1.2"/>
+    <text x="113" y="22" text-anchor="middle" class="box-title" style="font-size:12px;fill:#096d59">同生态衍生分支</text>
+    <text x="113" y="40" text-anchor="middle" class="box-sub">Dragonball（阿里 RunD 三合一）</text>
+    <text x="113" y="56" text-anchor="middle" class="box-sub">libkrun（跨平台免 Root）· CubeHypervisor</text>
+  </g>
+
+  <!-- Branch arrows down to Firecracker and Cloud Hypervisor -->
+  <!-- crosvm fork + rust-vmm -> Firecracker -->
+  <path d="M 131 146 L 131 186" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <text x="140" y="170" class="good" style="font-size:10px">最早 fork 并大刀阔斧做减法</text>
+  <path d="M 380 146 L 380 166 L 280 166 L 280 186" stroke="#096d59" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arr-teal)"/>
+
+  <!-- rust-vmm -> Cloud Hypervisor -->
+  <path d="M 540 146 L 540 166 L 682 166 L 682 186" stroke="#414846" stroke-width="1.8" marker-end="url(#arr-slate)"/>
+  <text x="692" y="178" class="box-sub" style="font-size:10px;font-weight:600;fill:#2c3533">原生基于积木从零构建</text>
+
+  <!-- ==================== BOTTOM: Firecracker vs Cloud Hypervisor ==================== -->
+  <!-- Firecracker Card -->
+  <g transform="translate(28, 192)">
+    <rect width="420" height="202" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.6"/>
+    <rect x="0" y="0" width="420" height="36" rx="10" fill="#096d59"/>
+    <rect x="0" y="20" width="420" height="16" fill="#096d59"/>
+    <text x="210" y="23" text-anchor="middle" class="white-title">Firecracker（AWS）—— 极致极简的 Serverless 手术刀</text>
+
+    <text x="18" y="58" class="good">哲学：“删减即安全，开机即锁定（One-Shot）”</text>
+    <text x="18" y="79" class="box-sub">• <tspan font-weight="700" fill="#181d1c">总线与设备</tspan>：砍掉 PCI，静态 MMIO 仅留 5 种极简设备</text>
+    <text x="18" y="98" class="box-sub">• <tspan font-weight="700" fill="#181d1c">刻意不做</tspan>：无 virtio-fs · 无热插拔 · 无热迁移 · 无 GPU 直通</text>
+    <text x="18" y="117" class="box-sub">• <tspan font-weight="700" fill="#181d1c">极致指标</tspan>：VMM 底噪 &lt;5 MB · 冷启 ~125 ms · Jailer + ~40 syscall</text>
+    <text x="18" y="136" class="box-sub">• <tspan font-weight="700" fill="#181d1c">快照恢复</tspan>：默认本地 MAP_PRIVATE，可选外置 UFFD 进程</text>
+
+    <rect x="16" y="152" width="388" height="36" rx="6" fill="#e1f1eb"/>
+    <text x="210" y="168" text-anchor="middle" class="good" style="font-size:10.5px">主力场景：AWS Lambda · E2B · AgentENV · Vercel Sandbox</text>
+    <text x="210" y="182" text-anchor="middle" class="box-sub" style="font-size:9.5px">追求最小攻击面、极低底噪、只跑标准 Linux 微沙箱</text>
+  </g>
+
+  <!-- Cloud Hypervisor Card -->
+  <g transform="translate(472, 192)">
+    <rect width="420" height="202" rx="10" fill="#f9fbfa" stroke="#414846" stroke-width="1.5"/>
+    <rect x="0" y="0" width="420" height="36" rx="10" fill="#2c3533"/>
+    <rect x="0" y="20" width="420" height="16" fill="#2c3533"/>
+    <text x="210" y="23" text-anchor="middle" class="white-title">Cloud Hypervisor（Intel / LF）—— 现代云原生多面手</text>
+
+    <text x="18" y="58" class="box-title" style="font-size:11px;fill:#2c3533">哲学：“砍掉老 PC 历史包袱，保留现代云原生扩展力”</text>
+    <text x="18" y="79" class="box-sub">• <tspan font-weight="700" fill="#181d1c">总线与设备</tspan>：保留 VirtIO-PCI，支持标准设备拓扑与虚拟 IOMMU</text>
+    <text x="18" y="98" class="box-sub">• <tspan font-weight="700" fill="#181d1c">完整能力</tspan>：支持 virtio-fs · virtio-pmem DAX · CPU/内存热插拔</text>
+    <text x="18" y="117" class="box-sub">• <tspan font-weight="700" fill="#181d1c">重型扩展</tspan>：支持 Live Migration 热迁移 · VFIO GPU 直通 · Windows</text>
+    <text x="18" y="136" class="box-sub">• <tspan font-weight="700" fill="#181d1c">多底座</tspan>：支持 Linux KVM 与微软 MSHV，体量略重于 Firecracker</text>
+
+    <rect x="16" y="152" width="388" height="36" rx="6" fill="#eef2f0"/>
+    <text x="210" y="168" text-anchor="middle" class="box-title" style="font-size:10.5px;fill:#2c3533">主力场景：Kata Containers 底座 · 持久化云工作区 · 机密计算</text>
+    <text x="210" y="182" text-anchor="middle" class="box-sub" style="font-size:9.5px">需要目录共享、动态扩缩、热迁移或硬件直通的现代云负载</text>
+  </g>
+</svg>

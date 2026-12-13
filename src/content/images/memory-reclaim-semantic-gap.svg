@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 410" width="920" height="410" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #58605e; }
+      .col-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; fill: #181d1c; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #ffffff; }
+      .white-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #d9eee6; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 600; fill: #096d59; }
+      .warn { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 600; fill: #9a5b13; }
+    </style>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#b87826"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="918" height="408" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="34" class="title">打破“语义鸿沟”：沙箱内存的三类浪费，以及对应的三件内核武器</text>
+  <text x="28" y="54" class="subtitle">Agent 70%–80% 的时间都在发呆等模型输出；把只读页、已释放空闲页、冷匿名页分类收口，才能跑出近 10 倍超卖</text>
+
+  <!-- ==================== TOP: Inside Guest Memory ==================== -->
+  <rect x="28" y="72" width="864" height="42" rx="8" fill="#2c3533"/>
+  <text x="460" y="91" text-anchor="middle" class="white-title">一台分配了 2 GB 内存的发呆沙箱（宿主机原本把它当成不透明黑盒）</text>
+  <text x="460" y="106" text-anchor="middle" class="white-sub">真正维持会话的活跃内存常不足 150 MB —— 剩下 1.8 GB 分为以下三类，需要三套不同机制逐个击破</text>
+
+  <!-- Arrows down into 3 columns -->
+  <line x1="164" y1="114" x2="164" y2="132" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <line x1="460" y1="114" x2="460" y2="132" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <line x1="756" y1="114" x2="756" y2="132" stroke="#b87826" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+
+  <!-- ==================== COL 1: Read-only File Pages ==================== -->
+  <g transform="translate(28, 136)">
+    <rect width="272" height="248" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.4"/>
+    <rect x="0" y="0" width="272" height="34" rx="10" fill="#096d59"/>
+    <rect x="0" y="18" width="272" height="16" fill="#096d59"/>
+    <text x="136" y="21" text-anchor="middle" class="white-title">类型 1：只读文件页（重复缓存）</text>
+
+    <rect x="16" y="46" width="240" height="52" rx="6" fill="#ffffff" stroke="#b7dcd0" stroke-width="1"/>
+    <text x="136" y="65" text-anchor="middle" class="box-title">系统库 / Python / 工具链</text>
+    <text x="136" y="82" text-anchor="middle" class="box-sub">同机 200 台 VM 各自读一遍就占 200 份</text>
+
+    <line x1="136" y1="98" x2="136" y2="116" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <rect x="16" y="120" width="240" height="66" rx="6" fill="#e9f4ef" stroke="#096d59" stroke-width="1.2"/>
+    <text x="136" y="140" text-anchor="middle" class="box-title" style="fill:#096d59">武器：virtio-pmem + DAX</text>
+    <text x="136" y="158" text-anchor="middle" class="box-sub" style="fill:#1f4d40">EPT 硬件页表直通宿主机唯一物理页</text>
+    <text x="136" y="174" text-anchor="middle" class="box-sub" style="fill:#1f4d40">直接绕过 Guest Page Cache（0 重复）</text>
+
+    <rect x="16" y="198" width="240" height="36" rx="6" fill="#ffffff" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="136" y="220" text-anchor="middle" class="good">DSec 实测：集群峰值内存降 ~40%</text>
+  </g>
+
+  <!-- ==================== COL 2: Freed Idle Pages ==================== -->
+  <g transform="translate(324, 136)">
+    <rect width="272" height="248" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.4"/>
+    <rect x="0" y="0" width="272" height="34" rx="10" fill="#217865"/>
+    <rect x="0" y="18" width="272" height="16" fill="#217865"/>
+    <text x="136" y="21" text-anchor="middle" class="white-title">类型 2：已 free() 的空闲页</text>
+
+    <rect x="16" y="46" width="240" height="52" rx="6" fill="#ffffff" stroke="#b7dcd0" stroke-width="1"/>
+    <text x="136" y="65" text-anchor="middle" class="box-title">编译结束释放的内存与冷缓存</text>
+    <text x="136" y="82" text-anchor="middle" class="box-sub">还给了 Guest 内核，但宿主机浑然不知</text>
+
+    <line x1="136" y1="98" x2="136" y2="116" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <rect x="16" y="120" width="240" height="66" rx="6" fill="#e9f4ef" stroke="#096d59" stroke-width="1.2"/>
+    <text x="136" y="140" text-anchor="middle" class="box-title" style="fill:#096d59">武器：virtio-balloon + FPR</text>
+    <text x="136" y="158" text-anchor="middle" class="box-sub" style="fill:#1f4d40">Guest 主动上报刚释放的空闲页框号</text>
+    <text x="136" y="174" text-anchor="middle" class="box-sub" style="fill:#1f4d40">宿主机 MADV_DONTNEED 零盘 I/O 抽水</text>
+
+    <rect x="16" y="198" width="240" height="36" rx="6" fill="#ffffff" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="136" y="220" text-anchor="middle" class="good">AgentENV 组合：实现近 10 倍超卖</text>
+  </g>
+
+  <!-- ==================== COL 3: Cold Anonymous Pages ==================== -->
+  <g transform="translate(620, 136)">
+    <rect width="272" height="248" rx="10" fill="#fffdf8" stroke="#ddb878" stroke-width="1.4"/>
+    <rect x="0" y="0" width="272" height="34" rx="10" fill="#9a5b13"/>
+    <rect x="0" y="18" width="272" height="16" fill="#9a5b13"/>
+    <text x="136" y="21" text-anchor="middle" class="white-title">类型 3：不释放的冷匿名页</text>
+
+    <rect x="16" y="46" width="240" height="52" rx="6" fill="#ffffff" stroke="#e9cf9e" stroke-width="1"/>
+    <text x="136" y="65" text-anchor="middle" class="box-title">Python / 浏览器攥着不放的堆内存</text>
+    <text x="136" y="82" text-anchor="middle" class="box-sub">没调 free()，气球和 FPR 抽不走</text>
+
+    <line x1="136" y1="98" x2="136" y2="116" stroke="#b87826" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+
+    <rect x="16" y="120" width="240" height="66" rx="6" fill="#fef9ee" stroke="#ddb878" stroke-width="1.2"/>
+    <text x="136" y="140" text-anchor="middle" class="box-title" style="fill:#874d0d">武器：Linux DAMON + DAMOS</text>
+    <text x="136" y="158" text-anchor="middle" class="box-sub" style="fill:#6b4110">按区间自适应抽样（开销 &lt;1%）</text>
+    <text x="136" y="174" text-anchor="middle" class="box-sub" style="fill:#6b4110">精准识别长冷页，按策略温和换出</text>
+
+    <rect x="16" y="198" width="240" height="36" rx="6" fill="#ffffff" stroke="#e9cf9e" stroke-width="1"/>
+    <text x="136" y="220" text-anchor="middle" class="warn">DSec 实测：时均内存再降 ~21%</text>
+  </g>
+</svg>
