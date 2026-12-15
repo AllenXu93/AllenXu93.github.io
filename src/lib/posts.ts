@@ -26,8 +26,8 @@ const groups = [
     description: 'Agent 的执行环境、隔离边界，以及模型推理时的资源调度。',
     entries: [{
       slug: 'sandbox-intro',
-      title: '沙箱介绍',
-      summary: '从虚拟化演进讲起，拆解 AI Agent 沙箱在运行时隔离、控制面调度、零凭据网络、大镜像按需加载与快照超卖上的核心架构，并横向梳理业界代表方案。',
+      title: '万字拆解 AI Agent 沙箱：远未收敛的底座，与下一代基础设施之争',
+      summary: '从虚拟化演进到工业实践，系统拆解 Agent 沙箱的隔离、调度、零凭据网络与未来方向。',
     }, {
       slug: 'sandbox-runtimes',
       title: '沙箱运行时全景：从 bwrap、Wasm、容器到 MicroVM',

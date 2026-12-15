@@ -1,6 +1,6 @@
 # 沙箱运行时全景：从 bwrap、Wasm、容器到 MicroVM
 
-*沙箱与推理系列 · 第二篇*
+*沙箱技术解析系列 · 第二篇*
 
 上一篇我们搭起了 AI Agent 沙箱的全局框架，聊到“运行时（Runtime）”解决的是最底层的安全边界问题。但真正翻开今天市面上活跃的 AI 产品，你会发现大家选的底座五花八门：
 
@@ -10,11 +10,11 @@
 - **E2B / AgentENV** 选择了极简微型虚拟机 **Firecracker**，而不少对接 Kubernetes 生态的平台偏爱 **Cloud Hypervisor**；
 - 到了 **DeepSeek DSec**，甚至同时混用了容器、Firecracker 和老牌全功能 **QEMU**。
 
-为什么同样叫“沙箱”，底层能分出这么多门派？这一篇，我们把市面上主流的沙箱运行时按**“从最轻到最重”**排成一条完整光谱，逐一讲清它们的隔离原理和能力边界，最后再把云端主力 **MicroVM** 里的双雄——**Firecracker 与 Cloud Hypervisor**——拉出来拆透它们的前世今生与真实差异。
+为什么同样叫“沙箱”，底层能分出这么多门派？这一篇，我们把市面上主流的沙箱运行时按<strong>“从最轻到最重”</strong>排成一条完整光谱，逐一讲清它们的隔离原理和能力边界，最后再把云端主力 **MicroVM** 里的双雄——**Firecracker 与 Cloud Hypervisor**——拉出来拆透它们的前世今生与真实差异。
 
 ## 一、一张光谱看懂六类沙箱运行时
 
-理解运行时，最怕死记名词，最有效的方法是沿着**“共享多少东西、隔离边界画在哪一层”**排开来看：
+理解运行时，最怕死记名词，最有效的方法是沿着<strong>“共享多少东西、隔离边界画在哪一层”</strong>排开来看：
 
 ![AI 沙箱运行时光谱：从最轻的进程沙箱到全功能虚拟机](./images/runtime-spectrum.svg)
 
@@ -77,7 +77,7 @@ Google 开源的 **gVisor（`runsc`）** 走出了一条很巧的中间路线：
 
 ### 1. 同宗同源的 Rust 虚拟化谱系
 
-提到 MicroVM，最常被拿来对比的两个名字是 **Firecracker** 和 **Cloud Hypervisor**。它们其实算得上**“同宗同源、分道扬镳”**：
+提到 MicroVM，最常被拿来对比的两个名字是 **Firecracker** 和 **Cloud Hypervisor**。它们其实算得上<strong>“同宗同源、分道扬镳”</strong>：
 
 ![Rust 轻量虚拟化家族谱系：从 crosvm、rust-vmm 到 Firecracker 与 Cloud Hypervisor](./images/rust-vmm-lineage-fc-vs-ch.svg)
 
