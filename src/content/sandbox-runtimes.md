@@ -1,6 +1,12 @@
-# 沙箱运行时全景：从 bwrap、Wasm、容器到 MicroVM
+# AI Agent 沙箱运行时深潜：从隔离边界光谱，到 MicroVM 路线分化
 
 *沙箱技术解析系列 · 第二篇*
+
+![AI Agent 沙箱运行时光谱封面](./images/sandbox-runtimes-cover.png)
+
+> 聊完沙箱的全局架构，这一篇往底层再沉一层，专门拆解最核心的安全基石——**运行时（Runtime）**。
+>
+> 市面上的沙箱底座从 `bwrap`、Wasm、容器一路跨到 gVisor、Firecracker、Cloud Hypervisor 和 QEMU，看似门派林立，本质上都在回答同一个问题：共享多少东西，把隔离边界画在哪一层。希望这份光谱梳理和 MicroVM 双雄拆解，能帮做底座选型的 Infra 同学少走弯路。
 
 上一篇我们搭起了 AI Agent 沙箱的全局框架，聊到“运行时（Runtime）”解决的是最底层的安全边界问题。但真正翻开今天市面上活跃的 AI 产品，你会发现大家选的底座五花八门：
 

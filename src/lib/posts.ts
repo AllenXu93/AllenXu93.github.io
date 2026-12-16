@@ -30,8 +30,8 @@ const groups = [
       summary: '从虚拟化演进到工业实践，系统拆解 Agent 沙箱的隔离、调度、零凭据网络与未来方向。',
     }, {
       slug: 'sandbox-runtimes',
-      title: '沙箱运行时全景：从 bwrap、Wasm、容器到 MicroVM',
-      summary: '按从轻到重的六阶光谱梳理进程沙箱（bwrap/Seatbelt）、Wasm/V8、容器、gVisor、MicroVM 与全功能 VM，并深拆 Firecracker、Cloud Hypervisor 及 Rust 虚拟化家族的差异与取舍。',
+      title: 'AI Agent 沙箱运行时深潜：从隔离边界光谱，到 MicroVM 路线分化',
+      summary: '沿着「隔离边界画在哪一层」梳理六类主流沙箱运行时光谱，深拆 Firecracker 与 Cloud Hypervisor 及 Rust 虚拟化家族的真实差异与选型取舍。',
     }, {
       slug: 'sandbox-image-loading',
       title: '深入沙箱与 Linux 内核（一）：5–15 GB 大镜像如何做到按需秒开？',
