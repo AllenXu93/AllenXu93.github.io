@@ -31,7 +31,7 @@ const groups = [
     }, {
       slug: 'sandbox-runtimes',
       title: 'AI Agent 沙箱运行时深潜：从隔离边界光谱，到 MicroVM 路线分化',
-      summary: '沿着「隔离边界画在哪一层」梳理六类主流沙箱运行时光谱，深拆 Firecracker 与 Cloud Hypervisor 及 Rust 虚拟化家族的真实差异与选型取舍。',
+      summary: '沿着「隔离边界画在哪一层」深拆六类主流沙箱运行时底层机制，回答 Firecracker vs Cloud Hypervisor 选型，并梳理 Rust VMM 家族的四条演进方向。',
     }, {
       slug: 'sandbox-image-loading',
       title: '深入沙箱与 Linux 内核（一）：5–15 GB 大镜像如何做到按需秒开？',
