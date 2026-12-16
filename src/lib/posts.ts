@@ -30,7 +30,7 @@ const groups = [
       summary: '从虚拟化演进到工业实践，系统拆解 Agent 沙箱的隔离、调度、零凭据网络与未来方向。',
     }, {
       slug: 'sandbox-runtimes',
-      title: 'AI Agent 沙箱运行时深潜：从隔离边界光谱，到 MicroVM 路线分化',
+      title: '揭秘 AI Agent 沙箱运行时：隔离边界的演进，与底层路线之争',
       summary: '沿着「隔离边界画在哪一层」深拆六类主流沙箱运行时底层机制，回答 Firecracker vs Cloud Hypervisor 选型，并梳理 Rust VMM 家族的四条演进方向。',
     }, {
       slug: 'sandbox-image-loading',
