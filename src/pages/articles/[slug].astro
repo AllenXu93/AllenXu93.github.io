@@ -11,14 +11,80 @@ export function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, frontmatter } = post.markdown!;
+const headings = post.markdown!.getHeadings().filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 <Base title={post.title} pageDescription={frontmatter.description ?? post.summary}>
-  <article class="page prose">
-    {!post.hasTitleHeading && <h1>{post.title}</h1>}
-    <Content />
-    <div class="article-series">
-      <a href={`/series/#${post.seriesId}`}>返回「{post.seriesTitle}」系列</a>
-    </div>
-  </article>
+  <div class:list={['article-layout', { 'has-toc': headings.length > 0 }]}>
+    <article class="prose">
+      {!post.hasTitleHeading && <h1>{post.title}</h1>}
+      {headings.length > 0 && (
+        <details class="toc-mobile">
+          <summary>文章目录</summary>
+          <nav aria-label="文章目录">
+            <ol>
+              {headings.map((h) => (
+                <li class:list={[`toc-depth-${h.depth}`]}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        </details>
+      )}
+      <Content />
+      <div class="article-series">
+        <a href={`/series/#${post.seriesId}`}>返回「{post.seriesTitle}」系列</a>
+      </div>
+    </article>
+    {headings.length > 0 && (
+      <aside class="toc-sidebar" aria-label="文章目录">
+        <p class="toc-title">目录</p>
+        <nav>
+          <ol>
+            {headings.map((h) => (
+              <li class:list={[`toc-depth-${h.depth}`]}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </aside>
+    )}
+  </div>
 </Base>
+
+{headings.length > 0 && (
+  <script is:inline>
+    (() => {
+      const links = Array.from(document.querySelectorAll('.toc-sidebar a[href^="#"]'));
+      if (!links.length) return;
+      const items = links
+        .map((a) => {
+          const id = decodeURIComponent(a.getAttribute('href').slice(1));
+          const el = document.getElementById(id);
+          return el ? { a, el } : null;
+        })
+        .filter(Boolean);
+      if (!items.length) return;
+
+      const setActive = (targetLink) => {
+        links.forEach((l) => l.classList.toggle('is-active', l === targetLink));
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.filter((e) => e.isIntersecting);
+          if (visible.length) {
+            const first = visible.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+            const match = items.find((i) => i.el === first.target);
+            if (match) setActive(match.a);
+          }
+        },
+        { rootMargin: '-12% 0px -72% 0px', threshold: 0 }
+      );
+      items.forEach(({ el }) => observer.observe(el));
+      setActive(items[0].a);
+    })();
+  </script>
+)}

@@ -34,8 +34,8 @@ const groups = [
       summary: '沿着「隔离边界画在哪一层」深拆六类主流沙箱运行时底层机制，回答 Firecracker vs Cloud Hypervisor 选型，并梳理 Rust VMM 家族的四条演进方向。',
     }, {
       slug: 'sandbox-image-loading',
-      title: '深入沙箱与 Linux 内核（一）：5–15 GB 大镜像如何做到按需秒开？',
-      summary: '从 OCI 镜像结构与系统加载讲起，拆解文件级（FUSE → EROFS over fscache）与块级（DADI/TCMU → OverlayBD + ublk）两条懒加载路线，以及 AI 沙箱场景下的 Copy-Up 与 MicroVM 重复内存破局。',
+      title: '揭秘 AI Agent 沙箱镜像加载：大镜像秒开背后的 Linux 内核演进',
+      summary: '从 OCI 镜像结构与 MicroVM 双线引导讲起，深拆 EROFS over fscache 与 OverlayBD + ublk 两条内核懒加载路线、Copy-Up 与 virtio-pmem DAX 共享页破局，以及冷路径缓存与工程选型。',
     }, {
       slug: 'sandbox-memory-and-snapshot',
       title: '深入沙箱与 Linux 内核（二）：内存快照、瞬时分叉与高密度超卖',

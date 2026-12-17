@@ -6,6 +6,7 @@
   --accent: #096d59;
   --muted: #58605e;
   --line: #dfe5e2;
+  scroll-behavior: smooth;
 }
 
 body, h1, h2, h3, p, dl, dd {
@@ -563,12 +564,115 @@ h3 {
   overflow-wrap: anywhere;
 }
 
+.article-layout {
+  padding: 3.3rem 0 4.5rem;
+  max-width: 50rem;
+  margin-inline: auto;
+}
+
+.article-layout.has-toc {
+  max-width: none;
+  display: grid;
+  grid-template-columns: minmax(0, 44rem) 14.5rem;
+  gap: 3.2rem;
+  justify-content: center;
+  align-items: start;
+}
+
+.toc-sidebar {
+  position: sticky;
+  top: 2.2rem;
+  max-height: calc(100vh - 4rem);
+  overflow-y: auto;
+  border-left: 1px solid var(--line);
+  padding-left: 1.1rem;
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+
+.toc-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin: 0 0 0.7rem;
+}
+
+.toc-sidebar ol,
+.toc-mobile ol {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.42rem;
+}
+
+.toc-sidebar li.toc-depth-3,
+.toc-mobile li.toc-depth-3 {
+  padding-left: 0.85rem;
+  font-size: 0.8rem;
+}
+
+.toc-sidebar a,
+.toc-mobile a {
+  color: var(--muted);
+  text-decoration: none;
+  display: block;
+}
+
+.toc-sidebar a:hover,
+.toc-mobile a:hover,
+.toc-sidebar a.is-active {
+  color: var(--accent);
+}
+
+.toc-sidebar a.is-active {
+  font-weight: 600;
+}
+
+.toc-mobile {
+  display: none;
+  margin: 0 0 1.6rem;
+  padding: 0.75rem 1rem;
+  background: #f4f8f6;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 0.35rem 0.35rem 0;
+  font-size: 0.88rem;
+}
+
+.toc-mobile summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--accent);
+  list-style: none;
+}
+
+.toc-mobile summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc-mobile summary::after {
+  content: ' ▾';
+  font-size: 0.8em;
+}
+
+.toc-mobile[open] summary::after {
+  content: ' ▴';
+}
+
+.toc-mobile nav {
+  margin-top: 0.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid var(--line);
+}
+
 .article-series {
   margin-top: 2rem;
 }
 
 .prose h2, .prose h3 {
   margin-block: 1.8em 0.65em;
+  scroll-margin-top: 1.5rem;
 }
 
 blockquote {
@@ -613,6 +717,22 @@ footer span {
 footer a {
   color: inherit;
   gap: 0.3rem;
+}
+
+@media (max-width: 60rem) {
+  .article-layout.has-toc {
+    display: block;
+    max-width: 44rem;
+    margin-inline: auto;
+  }
+
+  .toc-sidebar {
+    display: none;
+  }
+
+  .toc-mobile {
+    display: block;
+  }
 }
 
 @media (max-width: 52rem) {
