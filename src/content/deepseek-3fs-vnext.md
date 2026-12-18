@@ -1,4 +1,4 @@
-# DeepSeek 3FS 大版本升级：从生产负载看 EB 级 AI 存储底座的演进
+# DeepSeek 3FS 重磅升级：EB 级 AI 存储底座的演进
 
 *AI Infra 架构笔记 · DeepSeek 3FS vnext*
 
