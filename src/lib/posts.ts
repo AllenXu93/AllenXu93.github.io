@@ -45,6 +45,10 @@ const groups = [
       title: '揭秘 AI Agent 沙箱网络与存储接入：从 1:1 云资源绑定到节点级池化复用',
       summary: '从单台沙箱宿主机的连接结构出发，拆解为什么绕开传统 CNI/PVC 的 1:1 云资源绑定，沿着网络控/出/进三条线与存储节点池/CSI 复用方式，梳理不同规模平台的网络与存储搭配。',
     }, {
+      slug: 'sandbox-security-and-zero-credential',
+      title: '揭秘 AI Agent 沙箱安全防线：凭据隔离、出口管控、状态安全与 RL 防作弊',
+      summary: '当 Agent 带着合法权限被外部输入驱动，防逃逸与藏密钥只是底盘。从身份与动作授权、出网与防滥用、快照与工作区状态安全，以及 RL 独立判分四个维度拆解 AI 沙箱安全防线。',
+    }, {
       slug: 'deepseek-3fs-vnext',
       title: 'DeepSeek 3FS 重磅升级：EB 级 AI 存储底座的演进',
       summary: '结合 3FS 生产论文与 DSec 实践，梳理 3FS 在训练 Checkpoint、100 PiB KVCache、Smallpond、DSec 沙箱与 500 PiB 归档中的真实角色，并拆解 vnext 五项核心演进。',
