@@ -38,8 +38,12 @@ const groups = [
       summary: '从 OCI 镜像结构与 MicroVM 双线引导讲起，深拆 EROFS over fscache 与 OverlayBD + ublk 两条内核懒加载路线、Copy-Up 与 virtio-pmem DAX 共享页破局，以及冷路径缓存与工程选型。',
     }, {
       slug: 'sandbox-memory-and-snapshot',
-      title: '深入沙箱与 Linux 内核（二）：内存快照、瞬时分叉与高密度超卖',
-      summary: '拆解 MicroVM 内存恢复的三重境界（Copy / MAP_PRIVATE / userfaultfd）、内存与磁盘同步 Fork 机制，以及用 virtio-pmem、气球/FPR 与 DAMON 打破虚拟化语义鸿沟实现高密度超卖。',
+      title: '揭秘 AI Agent 沙箱内存管理：毫秒级快照分叉，与高密度超卖的底层博弈',
+      summary: '从五类 AI 沙箱场景画像出发，沿着恢复与分叉、跨实例页共享、按需缺页装载与分级弹性回收四条工程主线，拆解快照、UFFD、DAX、气球/FPR 与 DAMON 的底层机制与业界路线水位。',
+    }, {
+      slug: 'sandbox-network-and-storage',
+      title: '揭秘 AI Agent 沙箱网络与存储接入：从 1:1 云资源绑定到节点级池化复用',
+      summary: '从单台沙箱宿主机的连接结构出发，拆解为什么绕开传统 CNI/PVC 的 1:1 云资源绑定，沿着网络控/出/进三条线与存储节点池/CSI 复用方式，梳理不同规模平台的网络与存储搭配。',
     }, {
       slug: 'deepseek-3fs-vnext',
       title: 'DeepSeek 3FS 重磅升级：EB 级 AI 存储底座的演进',

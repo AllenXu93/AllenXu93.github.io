@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 436" width="920" height="436" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #58605e; }
+      .col-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 13.5px; font-weight: 700; fill: #181d1c; }
+      .col-sub { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; fill: #58605e; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.2px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #ffffff; }
+      .white-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #d9eee6; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.8px; fill: #2c3533; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 600; fill: #096d59; }
+      .risk { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 600; fill: #b43b30; }
+      .warn { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 600; fill: #9a5b13; }
+    </style>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="918" height="434" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="34" class="title">为什么 MicroVM 和 gVisor 适合做完整快照，而传统容器很难？</text>
+  <text x="28" y="54" class="subtitle">决定快照可靠性的核心变量：运行态边界是否自包含，还是与宿主机 Linux 内核深耦合</text>
+
+  <!-- ==================== COL 1: Traditional Container + CRIU ==================== -->
+  <g transform="translate(28, 74)">
+    <rect width="270" height="336" rx="10" fill="#fffafa" stroke="#e9b4af" stroke-width="1.3"/>
+    <text x="135" y="26" text-anchor="middle" class="col-title" style="fill:#b43b30">1. 传统容器（runc + CRIU）</text>
+    <text x="135" y="42" text-anchor="middle" class="col-sub">共用宿主机内核 · 外部侵入扒状态</text>
+
+    <rect x="16" y="56" width="238" height="68" rx="6" fill="#ffffff" stroke="#f0c2bd" stroke-width="1"/>
+    <text x="135" y="75" text-anchor="middle" class="box-title">容器进程内存 + 文件描述符</text>
+    <text x="135" y="92" text-anchor="middle" class="box-sub">CRIU 通过 ptrace / /proc 逐进程抓取</text>
+    <text x="135" y="108" text-anchor="middle" class="box-sub">需向目标进程注入寄生代码（Parasite）</text>
+
+    <rect x="16" y="136" width="238" height="96" rx="6" fill="#fdf3f2" stroke="#e9b4af" stroke-width="1.1" stroke-dasharray="4 3"/>
+    <text x="135" y="156" text-anchor="middle" class="box-title" style="fill:#9e4238">散落在宿主机内核里的隐藏状态</text>
+    <text x="28" y="176" class="box-sub">• PID 命名空间与父子进程树号段</text>
+    <text x="28" y="193" class="box-sub">• 内核 TCP 状态机 / epoll / futex 锁</text>
+    <text x="28" y="210" class="box-sub">• 共享内存 /dev/shm 与内核版本号</text>
+    <text x="28" y="224" class="risk" style="font-size:9.8px">任一内核对象不兼容 → 恢复直接失败</text>
+
+    <rect x="16" y="248" width="238" height="72" rx="7" fill="#fdf3f2" stroke="#f0c2bd" stroke-width="1"/>
+    <text x="135" y="268" text-anchor="middle" class="risk">工程现实：跨机迁移极脆弱</text>
+    <text x="135" y="286" text-anchor="middle" class="box-sub">因此 OpenSandbox 等容器方案默认</text>
+    <text x="135" y="302" text-anchor="middle" class="box-sub">仅用 cgroup freezer 暂停，不落盘快照</text>
+  </g>
+
+  <!-- ==================== COL 2: MicroVM Snapshot ==================== -->
+  <g transform="translate(314, 74)">
+    <rect width="292" height="336" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.6"/>
+    <text x="146" y="26" text-anchor="middle" class="col-title" style="fill:#096d59">2. MicroVM（Firecracker / CH）</text>
+    <text x="146" y="42" text-anchor="middle" class="col-sub">独立 Guest 内核 · 物理硬件级自包含</text>
+
+    <rect x="16" y="56" width="260" height="72" rx="6" fill="#096d59"/>
+    <text x="146" y="75" text-anchor="middle" class="white-title">mem.bin（Guest 完整物理内存流）</text>
+    <text x="146" y="93" text-anchor="middle" class="white-sub">天然包含 Guest 页表、内核 Slab、进程堆栈</text>
+    <text x="146" y="109" text-anchor="middle" class="white-sub">已 import 的 Python 库与磁盘页缓存</text>
+
+    <rect x="16" y="138" width="260" height="106" rx="6" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="146" y="157" text-anchor="middle" class="box-title" style="fill:#096d59">vmstate.bin（仅 ~9 KB 硬件寄存器状态）</text>
+    <text x="26" y="176" class="mono">① 中断/时钟：PIC · IOAPIC · PIT · kvmclock</text>
+    <text x="26" y="193" class="mono">② vCPU 现场：regs/sregs/fpu/lapic + MSRs</text>
+    <text x="26" y="210" class="mono">③ 设备队列：串口 + virtio-blk avail/used</text>
+    <text x="26" y="229" class="warn" style="font-size:9.8px">恢复顺序强约束：CPUID→中断芯片→vCPU→设备</text>
+
+    <rect x="16" y="256" width="260" height="64" rx="7" fill="#e9f4ef" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="146" y="276" text-anchor="middle" class="good">实测：状态恢复 2–3 ms，端到端 ~5 ms</text>
+    <text x="146" y="294" text-anchor="middle" class="box-sub">无需保存内核镜像 · 天然支持跨节点恢复</text>
+    <text x="146" y="309" text-anchor="middle" class="box-sub">（前提：目标机同 CPU 架构/指令集兼容）</text>
+  </g>
+
+  <!-- ==================== COL 3: gVisor User-Space Kernel ==================== -->
+  <g transform="translate(622, 74)">
+    <rect width="270" height="336" rx="10" fill="#f9fbfa" stroke="#414846" stroke-width="1.4"/>
+    <text x="135" y="26" text-anchor="middle" class="col-title">3. 用户态内核（gVisor / Modal）</text>
+    <text x="135" y="42" text-anchor="middle" class="col-sub">Go Sentry 托管状态 · 线性 memfd</text>
+
+    <rect x="16" y="56" width="238" height="72" rx="6" fill="#2c3533"/>
+    <text x="135" y="75" text-anchor="middle" class="white-title">/memfd:runsc-memory</text>
+    <text x="135" y="93" text-anchor="middle" class="white-sub">容器全部内存映射到单一线性匿名文件</text>
+    <text x="135" y="109" text-anchor="middle" class="white-sub">支持并发落盘 + 稀疏零页剔除</text>
+
+    <rect x="16" y="138" width="238" height="106" rx="6" fill="#ffffff" stroke="#c8d1ce" stroke-width="1.1"/>
+    <text x="135" y="157" text-anchor="middle" class="box-title">Sentry 用户态内核对象图</text>
+    <text x="28" y="177" class="box-sub">• 进程表、FD、虚拟文件系统全部在 Go 内存</text>
+    <text x="28" y="194" class="box-sub">• 自带用户态网络协议栈（Netstack）</text>
+    <text x="28" y="211" class="box-sub">• 原生序列化，不依赖宿主机内核数据结构</text>
+    <text x="28" y="230" class="good" style="font-size:9.8px">可联合 NVIDIA cuda-checkpoint 冻显存</text>
+
+    <rect x="16" y="256" width="238" height="64" rx="7" fill="#f1f5f3" stroke="#cfd8d4" stroke-width="1"/>
+    <text x="135" y="276" text-anchor="middle" class="box-title">优势：无虚拟化语义鸿沟</text>
+    <text x="135" y="294" text-anchor="middle" class="box-sub">应用释放内存即还宿主机，适合重型</text>
+    <text x="135" y="309" text-anchor="middle" class="box-sub">PyTorch / GPU 推理沙箱（Modal 路线）</text>
+  </g>
+</svg>

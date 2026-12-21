@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 510" width="920" height="510" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.8px; fill: #58605e; }
+      .sec-label { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; font-weight: 700; fill: #096d59; }
+      .card-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #181d1c; }
+      .card-mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10.5px; font-weight: 700; fill: #096d59; }
+      .card-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.8px; fill: #58605e; }
+      .tag-bg { fill: #e8f5ef; stroke: #a8d4c4; stroke-width: 0.9; }
+      .tag-txt { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.2px; font-weight: 600; fill: #096d59; }
+      .tag-amber-bg { fill: #fef6e7; stroke: #e8c98e; stroke-width: 0.9; }
+      .tag-amber-txt { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.2px; font-weight: 600; fill: #9a5b13; }
+      .rep-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #ffffff; }
+      .rep-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.8px; fill: #d9eee6; }
+      .rep-body { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.8px; fill: #2c3533; }
+      .rep-metric { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 700; fill: #096d59; }
+    </style>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="918" height="508" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="33" class="title">沙箱内存技术全览：底层机制清单与业界代表方案组合</text>
+  <text x="28" y="52" class="subtitle">上半区列出核心内存技术及其适用场景；下半区对照主流平台各自选取的技术组合与实际效果</text>
+
+  <!-- ==================== TOP HALF: CORE TECHNOLOGIES ==================== -->
+  <text x="28" y="79" class="sec-label">一、核心内存技术与适用场景</text>
+
+  <!-- Row 1 of Tech Cards (4 cards, width 206, gap 14, start x=28) -->
+  <!-- Card 1: MAP_PRIVATE -->
+  <g transform="translate(28, 90)">
+    <rect width="206" height="84" rx="8" fill="#f7fbf9" stroke="#b9dbd0" stroke-width="1.1"/>
+    <text x="12" y="21" class="card-mono">mmap(MAP_PRIVATE)</text>
+    <text x="12" y="38" class="card-sub">本地快照零拷贝映射 + 写时分裂</text>
+    <text x="12" y="53" class="card-sub">约 5 ms 恢复，同机多实例共享页</text>
+    <rect x="12" y="61" width="182" height="16" rx="4" class="tag-bg"/>
+    <text x="103" y="72.5" text-anchor="middle" class="tag-txt">适合：一次性短执行 · 本地热模板</text>
+  </g>
+
+  <!-- Card 2: UFFD -->
+  <g transform="translate(248, 90)">
+    <rect width="206" height="84" rx="8" fill="#f7fbf9" stroke="#b9dbd0" stroke-width="1.1"/>
+    <text x="12" y="21" class="card-mono">userfaultfd (UFFD)</text>
+    <text x="12" y="38" class="card-sub">用户态接管缺页，按 4 KB 远端拉页</text>
+    <text x="12" y="53" class="card-sub">初期仅读 ~5% 页，支持跨机流式拉</text>
+    <rect x="12" y="61" width="182" height="16" rx="4" class="tag-bg"/>
+    <text x="103" y="72.5" text-anchor="middle" class="tag-txt">适合：远端大快照 · 跨机迁移/RL</text>
+  </g>
+
+  <!-- Card 3: KVM Dirty Log + Disk CoW -->
+  <g transform="translate(468, 90)">
+    <rect width="206" height="84" rx="8" fill="#f7fbf9" stroke="#b9dbd0" stroke-width="1.1"/>
+    <text x="12" y="21" class="card-mono">KVM 脏页追踪 + 磁盘 CoW</text>
+    <text x="12" y="38" class="card-sub">只导出改写过的几 MB 内存与盘增量</text>
+    <text x="12" y="53" class="card-sub">联动 FICLONE 或 OverlayBD 秒分叉</text>
+    <rect x="12" y="61" width="182" height="16" rx="4" class="tag-bg"/>
+    <text x="103" y="72.5" text-anchor="middle" class="tag-txt">适合：高频多分支 Fork · RL/MCTS</text>
+  </g>
+
+  <!-- Card 4: virtio-pmem DAX -->
+  <g transform="translate(688, 90)">
+    <rect width="204" height="84" rx="8" fill="#f7fbf9" stroke="#b9dbd0" stroke-width="1.1"/>
+    <text x="12" y="21" class="card-mono">virtio-pmem + DAX</text>
+    <text x="12" y="38" class="card-sub">绕过 Guest 页缓存，直映宿主物理页</text>
+    <text x="12" y="53" class="card-sub">消除同机百台 VM 重复只读系统库</text>
+    <rect x="12" y="61" width="180" height="16" rx="4" class="tag-bg"/>
+    <text x="102" y="72.5" text-anchor="middle" class="tag-txt">适合：同机高密 Linux MicroVM</text>
+  </g>
+
+  <!-- Row 2 of Tech Cards -->
+  <!-- Card 5: Balloon + FPR -->
+  <g transform="translate(28, 186)">
+    <rect width="206" height="84" rx="8" fill="#f7fbf9" stroke="#b9dbd0" stroke-width="1.1"/>
+    <text x="12" y="21" class="card-mono">virtio-balloon + FPR</text>
+    <text x="12" y="38" class="card-sub">Guest 上报已 free 空闲页框号</text>
+    <text x="12" y="53" class="card-sub">宿主 MADV_DONTNEED 零写盘抽水</text>
+    <rect x="12" y="61" width="182" height="16" rx="4" class="tag-bg"/>
+    <text x="103" y="72.5" text-anchor="middle" class="tag-txt">适合：热态常驻 · 在线内存超卖</text>
+  </g>
+
+  <!-- Card 6: DAMON + DAMOS -->
+  <g transform="translate(248, 186)">
+    <rect width="206" height="84" rx="8" fill="#f7fbf9" stroke="#b9dbd0" stroke-width="1.1"/>
+    <text x="12" y="21" class="card-mono">Linux DAMON + DAMOS</text>
+    <text x="12" y="38" class="card-sub">&lt;1% CPU 抽样识别未释放冷匿名页</text>
+    <text x="12" y="53" class="card-sub">宿主机透明温和换出，不改 Guest</text>
+    <rect x="12" y="61" width="182" height="16" rx="4" class="tag-bg"/>
+    <text x="103" y="72.5" text-anchor="middle" class="tag-txt">适合：高密 RL · Windows/安卓评测</text>
+  </g>
+
+  <!-- Card 7: Scale-to-Zero + QEMU Pre-baked -->
+  <g transform="translate(468, 186)">
+    <rect width="206" height="84" rx="8" fill="#fdfaf3" stroke="#e5cf9c" stroke-width="1.1"/>
+    <text x="12" y="21" class="card-title" style="fill:#8a5210">休眠落盘 / QEMU 预烘焙快照</text>
+    <text x="12" y="38" class="card-sub">发呆超时彻底卸载，空闲内存归零；</text>
+    <text x="12" y="53" class="card-sub">或提前固化桌面/App 状态随时回滚</text>
+    <rect x="12" y="61" width="182" height="16" rx="4" class="tag-amber-bg"/>
+    <text x="103" y="72.5" text-anchor="middle" class="tag-amber-txt">适合：长会话 Agent · GUI 桌面评测</text>
+  </g>
+
+  <!-- Card 8: gVisor memfd + cuda-checkpoint / MIG -->
+  <g transform="translate(688, 186)">
+    <rect width="204" height="84" rx="8" fill="#f6f7f7" stroke="#c8d1ce" stroke-width="1.1"/>
+    <text x="12" y="21" class="card-title" style="fill:#2c3533;font-size:10.8px">gVisor / cuda-checkpoint / MIG</text>
+    <text x="12" y="38" class="card-sub">用户态内核天然无语义鸿沟，联合</text>
+    <text x="12" y="53" class="card-sub">冻显存；高频算子评测则走 MIG 池</text>
+    <rect x="12" y="61" width="180" height="16" rx="4" fill="#eef1f0" stroke="#c8d1ce" stroke-width="0.9"/>
+    <text x="102" y="72.5" text-anchor="middle" class="card-sub" style="fill:#2c3533;font-weight:600">适合：重型 PyTorch · GPU 算子沙箱</text>
+  </g>
+
+  <!-- Divider -->
+  <line x1="28" y1="290" x2="892" y2="290" stroke="#e2e8e5" stroke-width="1.2" stroke-dasharray="4 3"/>
+
+  <!-- ==================== BOTTOM HALF: INDUSTRY REPRESENTATIVE STACKS ==================== -->
+  <text x="28" y="314" class="sec-label">二、业界代表方案的技术组合与落地水位</text>
+
+  <!-- 5 Industry Cards (width 164, gap 16, total 5*164 + 4*16 = 820 + 64 = 884? wait 28 + 864 = 892 -> width 164, gap 11: 5*164+4*11=864!) -->
+  <!-- Rep 1: E2B / Fly / Vercel -->
+  <g transform="translate(28, 326)">
+    <rect width="164" height="164" rx="9" fill="#ffffff" stroke="#c8d8d2" stroke-width="1.2"/>
+    <path d="M 0 9 Q 0 0 9 0 L 155 0 Q 164 0 164 9 L 164 40 L 0 40 Z" fill="#2c3533"/>
+    <text x="82" y="19" text-anchor="middle" class="rep-title">E2B / Fly / Vercel</text>
+    <text x="82" y="33" text-anchor="middle" class="rep-sub">云端长会话 · 休眠卸载派</text>
+    <text x="11" y="58" class="rep-body">• 模板快照 + UFFD 拉页</text>
+    <text x="11" y="75" class="rep-body">• 超时休眠落盘卸载</text>
+    <text x="11" y="92" class="rep-body">• 闲置物理内存归零</text>
+    <text x="11" y="109" class="card-sub">放弃复杂在线超卖调优</text>
+    <rect x="10" y="122" width="144" height="32" rx="5" fill="#f3f9f6" stroke="#b9dbd0" stroke-width="0.9"/>
+    <text x="82" y="136" text-anchor="middle" class="rep-metric">&lt;30 ms ~ 300 ms 唤醒</text>
+    <text x="82" y="149" text-anchor="middle" class="card-sub">Scale-to-Zero 按需计费</text>
+  </g>
+
+  <!-- Rep 2: AgentENV / DSec -->
+  <g transform="translate(203, 326)">
+    <rect width="164" height="164" rx="9" fill="#f7fcf9" stroke="#096d59" stroke-width="1.5"/>
+    <path d="M 0 9 Q 0 0 9 0 L 155 0 Q 164 0 164 9 L 164 40 L 0 40 Z" fill="#096d59"/>
+    <text x="82" y="19" text-anchor="middle" class="rep-title">AgentENV / DSec</text>
+    <text x="82" y="33" text-anchor="middle" class="rep-sub">大规模 RL · 在线超卖派</text>
+    <text x="11" y="58" class="rep-body">• KVM 脏页 + 跨机 UFFD</text>
+    <text x="11" y="75" class="rep-body">• virtio-pmem DAX 消重</text>
+    <text x="11" y="92" class="rep-body">• Balloon/FPR + DAMON</text>
+    <text x="11" y="109" class="card-sub">工程最重，单机密度最高</text>
+    <rect x="10" y="122" width="144" height="32" rx="5" fill="#e8f5ef" stroke="#8fc4b2" stroke-width="0.9"/>
+    <text x="82" y="136" text-anchor="middle" class="rep-metric">&lt;50 ms Fork · ~9.6× 超卖</text>
+    <text x="82" y="149" text-anchor="middle" class="card-sub">峰值 -40.2% · 时均 -21.2%</text>
+  </g>
+
+  <!-- Rep 3: CubeSandbox -->
+  <g transform="translate(378, 326)">
+    <rect width="164" height="164" rx="9" fill="#ffffff" stroke="#c8d8d2" stroke-width="1.2"/>
+    <path d="M 0 9 Q 0 0 9 0 L 155 0 Q 164 0 164 9 L 164 40 L 0 40 Z" fill="#2f6f5e"/>
+    <text x="82" y="19" text-anchor="middle" class="rep-title">CubeSandbox</text>
+    <text x="82" y="33" text-anchor="middle" class="rep-sub">单机极简 · 零拷贝回滚派</text>
+    <text x="11" y="58" class="rep-body">• MAP_PRIVATE 页共享</text>
+    <text x="11" y="75" class="rep-body">• 宿主机 XFS FICLONE</text>
+    <text x="11" y="92" class="rep-body">• 极低 VMM 底噪 + 休眠</text>
+    <text x="11" y="109" class="card-sub">链路轻，但受限单机容量</text>
+    <rect x="10" y="122" width="144" height="32" rx="5" fill="#f3f9f6" stroke="#b9dbd0" stroke-width="0.9"/>
+    <text x="82" y="136" text-anchor="middle" class="rep-metric">毫秒级分支与原地回滚</text>
+    <text x="82" y="149" text-anchor="middle" class="card-sub">VMM 底噪 &lt;5 MB</text>
+  </g>
+
+  <!-- Rep 4: QEMU GUI Eval -->
+  <g transform="translate(553, 326)">
+    <rect width="164" height="164" rx="9" fill="#ffffff" stroke="#e2cc9c" stroke-width="1.2"/>
+    <path d="M 0 9 Q 0 0 9 0 L 155 0 Q 164 0 164 9 L 164 40 L 0 40 Z" fill="#9a5b13"/>
+    <text x="82" y="19" text-anchor="middle" class="rep-title">QEMU GUI 评测集群</text>
+    <text x="82" y="33" text-anchor="middle" class="rep-sub">Windows / 安卓 / 桌面派</text>
+    <text x="11" y="58" class="rep-body">• 离线预烘焙桌面快照</text>
+    <text x="11" y="75" class="rep-body">• 大快照按需装载恢复</text>
+    <text x="11" y="92" class="rep-body">• 宿主侧页共享 + DAMON</text>
+    <text x="11" y="109" class="card-sub">不改闭源 Guest 内核</text>
+    <rect x="10" y="122" width="144" height="32" rx="5" fill="#fef8ec" stroke="#e5cf9c" stroke-width="0.9"/>
+    <text x="82" y="136" text-anchor="middle" class="rep-metric" style="fill:#9a5b13">分钟冷启→秒级恢复</text>
+    <text x="82" y="149" text-anchor="middle" class="card-sub">单题结束 Clean Rollback</text>
+  </g>
+
+  <!-- Rep 5: Modal / DSec MIG -->
+  <g transform="translate(728, 326)">
+    <rect width="164" height="164" rx="9" fill="#ffffff" stroke="#c8d1ce" stroke-width="1.2"/>
+    <path d="M 0 9 Q 0 0 9 0 L 155 0 Q 164 0 164 9 L 164 40 L 0 40 Z" fill="#414846"/>
+    <text x="82" y="19" text-anchor="middle" class="rep-title">Modal / DSec MIG</text>
+    <text x="82" y="33" text-anchor="middle" class="rep-sub">重型 GPU · 算子评测派</text>
+    <text x="11" y="58" class="rep-body">• gVisor 线性 memfd 快照</text>
+    <text x="11" y="75" class="rep-body">• cuda-checkpoint 冻显存</text>
+    <text x="11" y="92" class="rep-body">• 短时算子走 MIG 预热池</text>
+    <text x="11" y="109" class="card-sub">绕开 MicroVM 冻 GPU 难题</text>
+    <rect x="10" y="122" width="144" height="32" rx="5" fill="#f3f5f4" stroke="#cfd8d4" stroke-width="0.9"/>
+    <text x="82" y="136" text-anchor="middle" class="rep-metric" style="fill:#2c3533">GPU 冷启压低 ~10×</text>
+    <text x="82" y="149" text-anchor="middle" class="card-sub">无虚拟化内存语义鸿沟</text>
+  </g>
+</svg>

@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 426" width="920" height="426" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.8px; fill: #58605e; }
+      .sec-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; fill: #181d1c; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #ffffff; }
+      .white-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.8px; fill: #d9eee6; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; font-weight: 600; fill: #096d59; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.2px; font-weight: 600; fill: #096d59; }
+      .risk { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.2px; font-weight: 600; fill: #b43b30; }
+    </style>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3a4542"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="918" height="424" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <text x="28" y="34" class="title">高并发沙箱的 I/O 与网络底座：KVM 异步解耦 + eBPF 微隔离</text>
+  <text x="28" y="53" class="subtitle">上半部：用 ioeventfd / irqfd 把 VirtIO I/O 从 vCPU 线程剥离；下半部：用内核 eBPF 替换频繁锁表的 Bridge + iptables</text>
+
+  <!-- ==================== TOP: KVM ASYNC IO ==================== -->
+  <g transform="translate(28, 70)">
+    <rect width="864" height="156" rx="10" fill="#f7fbf9" stroke="#b9dbd0" stroke-width="1.2"/>
+    <text x="16" y="24" class="sec-title" style="fill:#096d59">1. KVM 异步 I/O 三线解耦（ioeventfd + irqfd + epoll / io_uring）</text>
+
+    <!-- Box 1: Guest -->
+    <rect x="16" y="40" width="186" height="98" rx="8" fill="#ffffff" stroke="#c8d8d2" stroke-width="1.1"/>
+    <text x="109" y="61" text-anchor="middle" class="box-title">Guest VirtIO 驱动</text>
+    <text x="109" y="80" text-anchor="middle" class="box-sub">把读写请求填入共享内存环</text>
+    <text x="109" y="96" text-anchor="middle" class="mono">avail_ring → QUEUE_NOTIFY</text>
+    <text x="109" y="120" text-anchor="middle" class="good">vCPU 立刻继续执行，不干等</text>
+
+    <!-- Arrow 1->2 -->
+    <line x1="202" y1="74" x2="270" y2="74" stroke="#3a4542" stroke-width="1.8" marker-end="url(#arr-dark)"/>
+    <text x="236" y="66" text-anchor="middle" class="box-sub">MMIO 写</text>
+    <!-- Arrow 2->1 (IRQ) -->
+    <line x1="272" y1="112" x2="204" y2="112" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+    <text x="238" y="128" text-anchor="middle" class="good" style="font-size:9.5px">虚拟中断唤醒</text>
+
+    <!-- Box 2: KVM Kernel -->
+    <rect x="276" y="40" width="224" height="98" rx="8" fill="#096d59"/>
+    <text x="388" y="60" text-anchor="middle" class="white-title">宿主机 KVM 内核模块</text>
+    <text x="388" y="80" text-anchor="middle" class="white-sub">① 命中 ioeventfd：不退回用户态 VMM</text>
+    <text x="388" y="96" text-anchor="middle" class="white-sub">直接在内核写 eventfd，放行 vCPU</text>
+    <text x="388" y="118" text-anchor="middle" class="white-sub">② 收到 irqfd 信号 → 注入 MSI 虚拟中断</text>
+
+    <!-- Arrow 2->3 -->
+    <line x1="500" y1="74" x2="570" y2="74" stroke="#3a4542" stroke-width="1.8" marker-end="url(#arr-dark)"/>
+    <text x="535" y="66" text-anchor="middle" class="mono" style="font-size:9.5px">ioeventfd</text>
+    <!-- Arrow 3->2 -->
+    <line x1="572" y1="112" x2="502" y2="112" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+    <text x="537" y="128" text-anchor="middle" class="mono" style="font-size:9.5px">irqfd 写 1</text>
+
+    <!-- Box 3: VMM I/O Thread -->
+    <rect x="576" y="40" width="272" height="98" rx="8" fill="#ffffff" stroke="#c8d8d2" stroke-width="1.1"/>
+    <text x="712" y="61" text-anchor="middle" class="box-title">宿主机 VMM 独立 I/O 线程</text>
+    <text x="712" y="80" text-anchor="middle" class="box-sub">epoll / io_uring 异步读写 ublk 磁盘或 TAP 网卡</text>
+    <text x="712" y="98" text-anchor="middle" class="box-sub">完成后写回共享内存 used_ring 并触发 irqfd</text>
+    <text x="712" y="120" text-anchor="middle" class="good">砍掉昂贵的内核↔用户态 VM-Exit 切换</text>
+  </g>
+
+  <!-- ==================== BOTTOM: IPTABLES vs EBPF ==================== -->
+  <!-- Left: Traditional Bridge + iptables -->
+  <g transform="translate(28, 244)">
+    <rect width="416" height="160" rx="10" fill="#fffafa" stroke="#e9b4af" stroke-width="1.3"/>
+    <text x="16" y="25" class="sec-title" style="fill:#b43b30">2A. 传统单机网络：Linux Bridge + iptables</text>
+    <text x="16" y="44" class="box-sub">原生 Firecracker 默认配置 · 适合中小规模、低频变更</text>
+
+    <rect x="16" y="58" width="384" height="44" rx="7" fill="#ffffff" stroke="#f0c2bd" stroke-width="1"/>
+    <text x="208" y="77" text-anchor="middle" class="box-title">TAP → Linux Bridge → iptables FORWARD / NAT 链</text>
+    <text x="208" y="94" text-anchor="middle" class="box-sub">每新建/销毁一台沙箱，都要修改规则表并遍历链条</text>
+
+    <rect x="16" y="112" width="384" height="34" rx="6" fill="#fdf3f2" stroke="#f0c2bd" stroke-width="1"/>
+    <text x="208" y="133" text-anchor="middle" class="risk">痛点：高频启停触发规则锁争抢，O(N) 匹配拖慢并发</text>
+  </g>
+
+  <!-- Right: eBPF Micro-Segmentation -->
+  <g transform="translate(476, 244)">
+    <rect width="416" height="160" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.5"/>
+    <text x="16" y="25" class="sec-title" style="fill:#096d59">2B. 高并发微隔离：内核 eBPF 交换机（如 CubeVS）</text>
+    <text x="16" y="44" class="box-sub">直接在内核 XDP / TC 层按 BPF Map 做 O(1) 哈希转发与隔离</text>
+
+    <rect x="16" y="58" width="384" height="44" rx="7" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="208" y="77" text-anchor="middle" class="box-title">TAP / veth → 内核 eBPF（XDP / TC）→ 外部 L7 网关</text>
+    <text x="208" y="94" text-anchor="middle" class="box-sub">同机东西向流量直接丢弃（沙箱间互不可见），出站定向导流</text>
+
+    <rect x="16" y="112" width="384" height="34" rx="6" fill="#e8f5ef" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="208" y="133" text-anchor="middle" class="good">收益：无全局表锁 · 扛住单机千级并发沙箱高频启停</text>
+  </g>
+</svg>

@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 412" width="920" height="412" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.8px; fill: #58605e; }
+      .sec-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; fill: #181d1c; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.2px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.8px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.2px; font-weight: 700; fill: #ffffff; }
+      .white-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.6px; fill: #d9eee6; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.8px; font-weight: 600; fill: #096d59; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 600; fill: #096d59; }
+      .warn { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 600; fill: #9a5b13; }
+    </style>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3a4542"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#9a5b13"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="918" height="410" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <text x="28" y="34" class="title">沙箱网络“一控一进”：VSOCK 零 IP 控制通道 + Preview 端口反向预览</text>
+  <text x="28" y="53" class="subtitle">上半部：不走 IP 协议栈的宿主机控制线（断网沙箱依然可控）；下半部：无公网 IP 沙箱如何把 localhost:3000 暴露给浏览器</text>
+
+  <!-- ==================== TOP: VSOCK CONTROL LINE ==================== -->
+  <g transform="translate(28, 70)">
+    <rect width="864" height="148" rx="10" fill="#f7fbf9" stroke="#096d59" stroke-width="1.4"/>
+    <text x="16" y="24" class="sec-title" style="fill:#096d59">1. 控制线：AF_VSOCK（VirtIO Socket）—— 不走 Guest IP 协议栈</text>
+
+    <rect x="16" y="40" width="194" height="72" rx="8" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="113" y="61" text-anchor="middle" class="box-title">宿主机节点代理</text>
+    <text x="113" y="79" text-anchor="middle" class="box-sub">下发 exec / 文件读写 / 终端</text>
+    <text x="113" y="96" text-anchor="middle" class="mono">connect(CID=N, port=49983)</text>
+
+    <line x1="210" y1="76" x2="274" y2="76" stroke="#096d59" stroke-width="2" marker-end="url(#arr-teal)"/>
+    <text x="242" y="67" text-anchor="middle" class="mono" style="font-size:9.3px">Unix Socket</text>
+
+    <rect x="280" y="40" width="236" height="72" rx="8" fill="#096d59"/>
+    <text x="398" y="61" text-anchor="middle" class="white-title">virtio-vsock 虚拟通道（VMM / KVM）</text>
+    <text x="398" y="79" text-anchor="middle" class="white-sub">基于共享内存环直接收发字节流</text>
+    <text x="398" y="96" text-anchor="middle" class="white-sub">无需分配 IP · 不经 Guest eth0 / iptables</text>
+
+    <line x1="516" y1="76" x2="580" y2="76" stroke="#096d59" stroke-width="2" marker-end="url(#arr-teal)"/>
+    <text x="548" y="67" text-anchor="middle" class="good" style="font-size:9.3px">零网络依赖</text>
+
+    <rect x="586" y="40" width="262" height="72" rx="8" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="717" y="61" text-anchor="middle" class="box-title">Guest 内置代理（envd / kata-agent）</text>
+    <text x="717" y="79" text-anchor="middle" class="box-sub">监听 AF_VSOCK 端口，拉起子进程与 PTY</text>
+    <text x="717" y="96" text-anchor="middle" class="good">哪怕沙箱彻底断网或配坏网卡仍可控</text>
+
+    <text x="16" y="134" class="good">对比容器 nsenter：MicroVM 拥有独立 Guest 内核，无法直接 nsenter，因此 VSOCK 是 Firecracker / CH / Kata 的控制面标配</text>
+  </g>
+
+  <!-- ==================== BOTTOM: PREVIEW URL INGRESS LINE ==================== -->
+  <g transform="translate(28, 234)">
+    <rect width="864" height="158" rx="10" fill="#fdfaf3" stroke="#e2cc9c" stroke-width="1.3"/>
+    <text x="16" y="24" class="sec-title" style="fill:#8a5210">2. 预览入口线：边缘七层反向代理 + 节点隧道（把沙箱 localhost:3000 暴露给公网浏览器）</text>
+
+    <rect x="16" y="42" width="166" height="74" rx="8" fill="#ffffff" stroke="#e5cf9c" stroke-width="1"/>
+    <text x="99" y="62" text-anchor="middle" class="box-title">用户浏览器</text>
+    <text x="99" y="80" text-anchor="middle" class="mono" style="fill:#8a5210;font-size:9.2px">3000-sbx123.app.dev</text>
+    <text x="99" y="99" text-anchor="middle" class="box-sub">发起标准 HTTPS 访问</text>
+
+    <line x1="182" y1="79" x2="218" y2="79" stroke="#9a5b13" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+
+    <rect x="220" y="42" width="184" height="74" rx="8" fill="#9a5b13"/>
+    <text x="312" y="61" text-anchor="middle" class="white-title">边缘七层路由网关</text>
+    <text x="312" y="79" text-anchor="middle" class="white-sub">解析子域名 sbx123 + 端口 3000</text>
+    <text x="312" y="96" text-anchor="middle" class="white-sub">查路由表定位节点（休眠则唤醒）</text>
+
+    <line x1="404" y1="79" x2="466" y2="79" stroke="#9a5b13" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+    <text x="435" y="70" text-anchor="middle" class="warn" style="font-size:9px">mTLS 隧道</text>
+
+    <rect x="472" y="42" width="174" height="74" rx="8" fill="#ffffff" stroke="#e5cf9c" stroke-width="1"/>
+    <text x="559" y="61" text-anchor="middle" class="box-title">宿主机隧道代理</text>
+    <text x="559" y="79" text-anchor="middle" class="box-sub">如 Substrate atunnel</text>
+    <text x="559" y="97" text-anchor="middle" class="box-sub">转入目标沙箱 veth / VSOCK</text>
+
+    <line x1="646" y1="79" x2="682" y2="79" stroke="#3a4542" stroke-width="1.8" marker-end="url(#arr-dark)"/>
+
+    <rect x="688" y="42" width="160" height="74" rx="8" fill="#2c3533"/>
+    <text x="768" y="62" text-anchor="middle" class="white-title">沙箱内 Web 服务</text>
+    <text x="768" y="81" text-anchor="middle" class="white-sub">监听 127.0.0.1:3000</text>
+    <text x="768" y="99" text-anchor="middle" class="white-sub">沙箱全程无需公网 IP</text>
+
+    <text x="16" y="139" class="warn">代表实践：Substrate（atenet-router + 8443 mTLS CONNECT → atunnel）、E2B（envd 端口自动扫描暴露）、Fly.io 边缘代理</text>
+  </g>
+</svg>

@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 444" width="920" height="444" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.8px; fill: #58605e; }
+      .sec-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; fill: #181d1c; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.2px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.8px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.2px; font-weight: 700; fill: #ffffff; }
+      .white-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.6px; fill: #d9eee6; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.8px; font-weight: 600; fill: #096d59; }
+      .risk { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.2px; font-weight: 600; fill: #b43b30; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.2px; font-weight: 600; fill: #096d59; }
+    </style>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#c95b50"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="918" height="442" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <text x="28" y="34" class="title">为什么“一沙箱一 K8s 云盘 PVC”扛不住？节点级池化复用与直调/类 CSI</text>
+  <text x="28" y="53" class="subtitle">上半部：K8s 原生“一 Pod 一云盘 PVC”的耗时与盘数瓶颈；下半部：节点预挂载池 + 直调/类 CSI 引用计数复用架构</text>
+
+  <!-- ==================== TOP: TRADITIONAL PER-POD CSI ==================== -->
+  <g transform="translate(28, 70)">
+    <rect width="864" height="126" rx="10" fill="#fffafa" stroke="#e9b4af" stroke-width="1.3"/>
+    <text x="16" y="24" class="sec-title" style="fill:#b43b30">1. 传统云原生路径：一沙箱一 K8s 云盘 PVC（秒级挂载 + 单机盘数上限）</text>
+
+    <rect x="16" y="38" width="166" height="44" rx="7" fill="#ffffff" stroke="#f0c2bd" stroke-width="1"/>
+    <text x="99" y="56" text-anchor="middle" class="box-title">创建 PVC / 调度 Pod</text>
+    <text x="99" y="72" text-anchor="middle" class="box-sub">写入 etcd 持久化记录</text>
+
+    <line x1="182" y1="60" x2="212" y2="60" stroke="#c95b50" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+    <rect x="218" y="38" width="196" height="44" rx="7" fill="#fdf3f2" stroke="#e9b4af" stroke-width="1"/>
+    <text x="316" y="56" text-anchor="middle" class="box-title" style="fill:#9e4238">CSI ControllerPublish</text>
+    <text x="316" y="72" text-anchor="middle" class="box-sub">调云厂商 API Attach 云盘（数秒）</text>
+
+    <line x1="414" y1="60" x2="444" y2="60" stroke="#c95b50" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+    <rect x="450" y="38" width="186" height="44" rx="7" fill="#ffffff" stroke="#f0c2bd" stroke-width="1"/>
+    <text x="543" y="56" text-anchor="middle" class="box-title">NodeStage / NodePublish</text>
+    <text x="543" y="72" text-anchor="middle" class="box-sub">格式化并 mount 进容器路径</text>
+
+    <line x1="636" y1="60" x2="666" y2="60" stroke="#c95b50" stroke-width="1.8" marker-end="url(#arr-red)"/>
+
+    <rect x="672" y="38" width="176" height="44" rx="7" fill="#fdf3f2" stroke="#e9b4af" stroke-width="1"/>
+    <text x="760" y="56" text-anchor="middle" class="risk">三大硬伤</text>
+    <text x="760" y="72" text-anchor="middle" class="box-sub">单机限挂 16~40 块云盘</text>
+
+    <text x="16" y="109" class="risk">瓶颈：单次挂载耗时 3~15 秒，且千万休眠工作区建 PVC 会打爆 etcd 与云存储管控面；MicroVM 还需再跨一层 Guest 内核</text>
+  </g>
+
+  <!-- ==================== BOTTOM: SANDBOX NODE-LEVEL POOL + PASSTHROUGH ==================== -->
+  <g transform="translate(28, 212)">
+    <rect width="864" height="212" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.5"/>
+    <text x="16" y="24" class="sec-title" style="fill:#096d59">2. AI 沙箱主流路径：节点级池化 / 直调 CSI（Substrate）/ 类 CSI 引用计数复用（CubeSandbox）</text>
+
+    <!-- Left: Node-level pre-mounted pool -->
+    <rect x="16" y="42" width="224" height="154" rx="8" fill="#096d59"/>
+    <text x="128" y="64" text-anchor="middle" class="white-title">宿主机节点级存储与插件复用</text>
+    <rect x="28" y="76" width="200" height="32" rx="5" fill="#147d67"/>
+    <text x="128" y="96" text-anchor="middle" class="white-sub">① 本地高速 NVMe 池（XFS / 稀疏卷）</text>
+    <rect x="28" y="114" width="200" height="32" rx="5" fill="#147d67"/>
+    <text x="128" y="134" text-anchor="middle" class="white-sub">② 节点级共享池（NFS / JuiceFS / 3FS）</text>
+    <rect x="28" y="152" width="200" height="32" rx="5" fill="#147d67"/>
+    <text x="128" y="172" text-anchor="middle" class="white-sub">③ 直调 CSI / 类 CSI RefCount 复用</text>
+
+    <!-- Arrows out -->
+    <line x1="240" y1="74" x2="292" y2="74" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+    <line x1="240" y1="124" x2="292" y2="124" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+    <line x1="240" y1="172" x2="292" y2="172" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <!-- Middle: 3 Attachment Channels into Sandbox -->
+    <rect x="298" y="42" width="320" height="46" rx="7" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="312" y="61" class="box-title">路径 A：文件目录透传（bind mount / virtio-fs）</text>
+    <text x="312" y="78" class="box-sub">从宿主共享池切子目录挂入；RunD 用 inline-virtio-fs 省守护进程</text>
+
+    <rect x="298" y="96" width="320" height="46" rx="7" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="312" y="115" class="box-title">路径 B：块级持久卷（virtio-blk / FICLONE / ublk）</text>
+    <text x="312" y="132" class="box-sub">切出独立稀疏块盘（如 Fly 100 GB NVMe），天然定容防写爆盘</text>
+
+    <rect x="298" y="150" width="320" height="46" rx="7" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="312" y="169" class="box-title">路径 C：只读数据集与跨机工作区（3FS / fscheckpoint）</text>
+    <text x="312" y="186" class="box-sub">3FS hf3fs_fuse_ro 编译期物理只读防误删；增量快照跨节点漫游</text>
+
+    <!-- Arrows to Sandbox + QoS -->
+    <line x1="618" y1="119" x2="656" y2="119" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <!-- Right: Inside Sandbox & Quota Guard -->
+    <rect x="662" y="42" width="186" height="154" rx="8" fill="#ffffff" stroke="#096d59" stroke-width="1.3"/>
+    <text x="755" y="65" text-anchor="middle" class="box-title" style="fill:#096d59">沙箱内目录视图 + 隔离</text>
+    <text x="676" y="88" class="mono">/workspace</text>
+    <text x="742" y="88" class="box-sub">可写持久工作区</text>
+    <text x="676" y="108" class="mono">/datasets</text>
+    <text x="742" y="108" class="box-sub">只读大数据集</text>
+    <line x1="674" y1="122" x2="836" y2="122" stroke="#dce6e2" stroke-width="1"/>
+    <text x="755" y="141" text-anchor="middle" class="good">毫秒级挂载 · 零云 API 依赖</text>
+    <text x="755" y="160" text-anchor="middle" class="box-sub">配合 XFS Project Quota</text>
+    <text x="755" y="176" text-anchor="middle" class="box-sub">与 cgroup io.max 防打爆硬盘</text>
+  </g>
+</svg>

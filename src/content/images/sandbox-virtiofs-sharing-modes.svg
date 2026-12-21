@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 426" width="920" height="426" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.8px; fill: #58605e; }
+      .col-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; fill: #181d1c; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.8px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 700; fill: #ffffff; }
+      .white-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.6px; fill: #d9eee6; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.5px; font-weight: 600; fill: #096d59; }
+      .risk { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 600; fill: #b43b30; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 600; fill: #096d59; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="918" height="424" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <text x="28" y="34" class="title">多沙箱挂载宿主机目录（bind mount / virtio-fs）：误区 vs 三种安全用法</text>
+  <text x="28" y="53" class="subtitle">核心原则：多台无关沙箱绝不能直接共写同一宿主机目录，否则会同时撞上应用覆写与 MicroVM 跨内核缓存不一致</text>
+
+  <!-- ==================== TOP WARNING: ANTI-PATTERN ==================== -->
+  <g transform="translate(28, 70)">
+    <rect width="864" height="82" rx="9" fill="#fffafa" stroke="#e9b4af" stroke-width="1.4"/>
+    <text x="16" y="24" class="col-title" style="fill:#b43b30">✗ 典型误区：多台 MicroVM 直接以可写（RW）模式挂载同一个宿主机目录</text>
+    <text x="16" y="45" class="box-sub">• 应用层写冲突：沙箱 A 和 B 同时改写同一代码仓或跑 npm install，文件互相覆盖写乱；</text>
+    <text x="16" y="64" class="risk">• virtio-fs 跨内核缓存撕裂：每台 VM 有独立 Guest 页缓存——开 cache=auto 会读到脏旧数据，强关 cache=none 性能暴跌</text>
+  </g>
+
+  <!-- ==================== BOTTOM: 3 SAFE PRODUCTION PATTERNS ==================== -->
+  <!-- Pattern 1: Read-Only Shared -->
+  <g transform="translate(28, 170)">
+    <rect width="276" height="232" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.4"/>
+    <text x="138" y="25" text-anchor="middle" class="col-title" style="fill:#096d59">✓ 用法 1：纯只读共享（RO Mount）</text>
+
+    <rect x="14" y="40" width="248" height="46" rx="7" fill="#096d59"/>
+    <text x="138" y="59" text-anchor="middle" class="white-title">宿主机只读目录（数据集 / 依赖库）</text>
+    <text x="138" y="75" text-anchor="middle" class="white-sub">/mnt/datasets（MS_RDONLY 只读挂载）</text>
+
+    <rect x="14" y="100" width="118" height="58" rx="6" fill="#ffffff" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="73" y="121" text-anchor="middle" class="box-title">Sandbox A</text>
+    <text x="73" y="139" text-anchor="middle" class="mono">只读 /datasets</text>
+
+    <rect x="144" y="100" width="118" height="58" rx="6" fill="#ffffff" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="203" y="121" text-anchor="middle" class="box-title">Sandbox B</text>
+    <text x="203" y="139" text-anchor="middle" class="mono">只读 /datasets</text>
+
+    <rect x="14" y="172" width="248" height="46" rx="7" fill="#e8f5ef" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="138" y="191" text-anchor="middle" class="good">无人可写 → 零写冲突、零缓存不一致</text>
+    <text x="138" y="207" text-anchor="middle" class="box-sub">百台沙箱安全复用宿主机同一份页缓存</text>
+  </g>
+
+  <!-- Pattern 2: Shared RO Lower + Private Upper (OverlayFS) -->
+  <g transform="translate(322, 170)">
+    <rect width="276" height="232" rx="10" fill="#f7fbf9" stroke="#2f6f5e" stroke-width="1.4"/>
+    <text x="138" y="25" text-anchor="middle" class="col-title" style="fill:#2f6f5e">✓ 用法 2：共享底座 + 私有写层</text>
+
+    <rect x="14" y="40" width="248" height="46" rx="7" fill="#2f6f5e"/>
+    <text x="138" y="59" text-anchor="middle" class="white-title">宿主机 OverlayFS 读写分离组装</text>
+    <text x="138" y="75" text-anchor="middle" class="white-sub">共享只读 lowerdir（代码仓）+ 私有 upper</text>
+
+    <rect x="14" y="100" width="118" height="58" rx="6" fill="#ffffff" stroke="#b9dbd0" stroke-width="1"/>
+    <text x="73" y="119" text-anchor="middle" class="box-title">Sandbox A</text>
+    <text x="73" y="135" text-anchor="middle" class="mono">merged-A/</text>
+    <text x="73" y="149" text-anchor="middle" class="box-sub">写入落 upper-A</text>
+
+    <rect x="144" y="100" width="118" height="58" rx="6" fill="#ffffff" stroke="#b9dbd0" stroke-width="1"/>
+    <text x="203" y="119" text-anchor="middle" class="box-title">Sandbox B</text>
+    <text x="203" y="135" text-anchor="middle" class="mono">merged-B/</text>
+    <text x="203" y="149" text-anchor="middle" class="box-sub">写入落 upper-B</text>
+
+    <rect x="14" y="172" width="248" height="46" rx="7" fill="#edf7f3" stroke="#b9dbd0" stroke-width="1"/>
+    <text x="138" y="191" text-anchor="middle" class="good">读共享底座缓存 · 写各自隔离互不污染</text>
+    <text x="138" y="207" text-anchor="middle" class="box-sub">Substrate / Kata 容器代码仓标准模式</text>
+  </g>
+
+  <!-- Pattern 3: Shared Pool, Dedicated Subdir per Sandbox -->
+  <g transform="translate(616, 170)">
+    <rect width="276" height="232" rx="10" fill="#fdfaf3" stroke="#d8b97c" stroke-width="1.3"/>
+    <text x="138" y="25" text-anchor="middle" class="col-title" style="fill:#8a5210">✓ 用法 3：同池切分独立子目录</text>
+
+    <rect x="14" y="40" width="248" height="46" rx="7" fill="#9a5b13"/>
+    <text x="138" y="59" text-anchor="middle" class="white-title">宿主机预挂载存储池（NVMe / NFS）</text>
+    <text x="138" y="75" text-anchor="middle" class="white-sub">/mnt/pool（一沙箱切一个专属子目录）</text>
+
+    <rect x="14" y="100" width="118" height="58" rx="6" fill="#ffffff" stroke="#e5cf9c" stroke-width="1"/>
+    <text x="73" y="119" text-anchor="middle" class="box-title">Sandbox A</text>
+    <text x="73" y="135" text-anchor="middle" class="mono" style="fill:#8a5210">/pool/sbx-A</text>
+    <text x="73" y="149" text-anchor="middle" class="box-sub">独占可写 + Quota</text>
+
+    <rect x="144" y="100" width="118" height="58" rx="6" fill="#ffffff" stroke="#e5cf9c" stroke-width="1"/>
+    <text x="203" y="119" text-anchor="middle" class="box-title">Sandbox B</text>
+    <text x="203" y="135" text-anchor="middle" class="mono" style="fill:#8a5210">/pool/sbx-B</text>
+    <text x="203" y="149" text-anchor="middle" class="box-sub">独占可写 + Quota</text>
+
+    <rect x="14" y="172" width="248" height="46" rx="7" fill="#fef6e7" stroke="#e5cf9c" stroke-width="1"/>
+    <text x="138" y="191" text-anchor="middle" class="box-title" style="fill:#8a5210;font-size:10px">共享宿主机挂载点 · 目录本身独占可写</text>
+    <text x="138" y="207" text-anchor="middle" class="box-sub">适合持久化工作区与多租户隔离挂载</text>
+  </g>
+</svg>

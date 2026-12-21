@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 456" width="920" height="456" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.8px; fill: #58605e; }
+      .banner-bad { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #b43b30; }
+      .banner-good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 700; fill: #096d59; }
+      .plane-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; fill: #181d1c; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.2px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.8px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.5px; font-weight: 700; fill: #ffffff; }
+      .white-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.7px; fill: #d9eee6; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.8px; font-weight: 600; fill: #096d59; }
+      .tag { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.5px; font-weight: 700; fill: #ffffff; }
+    </style>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#9a5b13"/>
+    </marker>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3a4542"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="918" height="454" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="33" class="title">单台 AI 沙箱宿主机的连接全景：节点级池化 + 边界轻量化复用</text>
+  <text x="28" y="52" class="subtitle">放弃传统“一实例一云 IP + 一卷 CSI”，把重资源一次性收敛到宿主机层，在沙箱边界上按毫秒级切分复用</text>
+
+  <!-- Top Contrast Bar -->
+  <g transform="translate(28, 66)">
+    <rect x="0" y="0" width="388" height="32" rx="7" fill="#fdf3f2" stroke="#e9b4af" stroke-width="1"/>
+    <text x="194" y="20" text-anchor="middle" class="banner-bad">传统云原生（1:1）：1 Pod = 1 VPC IP + 1 K8s 云盘 PVC（秒级、受限配额）</text>
+
+    <line x1="396" y1="16" x2="432" y2="16" stroke="#096d59" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+    <rect x="440" y="0" width="424" height="32" rx="7" fill="#e8f5ef" stroke="#096d59" stroke-width="1.2"/>
+    <text x="652" y="20" text-anchor="middle" class="banner-good">现代沙箱（N:1）：1 台宿主机节点池 → 边界轻量复用给 N00 台沙箱</text>
+  </g>
+
+  <!-- ==================== LEFT PLANE: NETWORK (3 LINES) ==================== -->
+  <g transform="translate(28, 114)">
+    <rect width="268" height="278" rx="10" fill="#f7fbf9" stroke="#9ec9b9" stroke-width="1.3"/>
+    <text x="16" y="25" class="plane-title" style="fill:#096d59">左侧 · 网络平面（控 / 出 / 进）</text>
+
+    <!-- Line 1: Control -->
+    <rect x="14" y="40" width="240" height="64" rx="7" fill="#ffffff" stroke="#c8d8d2" stroke-width="1"/>
+    <rect x="24" y="50" width="42" height="16" rx="4" fill="#2c3533"/>
+    <text x="45" y="61.5" text-anchor="middle" class="tag">控制线</text>
+    <text x="74" y="62" class="box-title">VSOCK 零 IP 控制通道</text>
+    <text x="24" y="81" class="box-sub">不走 TCP/IP，断网沙箱依然可控</text>
+    <text x="24" y="95" class="box-sub">承载 exec、流式 PTY 与文件传输</text>
+
+    <!-- Line 2: Egress -->
+    <rect x="14" y="114" width="240" height="72" rx="7" fill="#ffffff" stroke="#096d59" stroke-width="1.2"/>
+    <rect x="24" y="124" width="42" height="16" rx="4" fill="#096d59"/>
+    <text x="45" y="135.5" text-anchor="middle" class="tag">出网线</text>
+    <text x="74" y="136" class="box-title" style="fill:#096d59">无独立 VPC IP 汇聚出网</text>
+    <text x="24" y="155" class="box-sub">• NetNS 1:1 + 宿主机 SNAT</text>
+    <text x="24" y="169" class="box-sub">• 透明隧道代理（Substrate / smoltcp）</text>
+    <text x="24" y="182" class="box-sub">• 内核 eBPF 无锁转发（CubeVS）</text>
+
+    <!-- Line 3: Ingress / Preview -->
+    <rect x="14" y="196" width="240" height="68" rx="7" fill="#ffffff" stroke="#c8d8d2" stroke-width="1"/>
+    <rect x="24" y="206" width="42" height="16" rx="4" fill="#2f6f5e"/>
+    <text x="45" y="217.5" text-anchor="middle" class="tag">预览线</text>
+    <text x="74" y="218" class="box-title">Preview URL 反向隧道</text>
+    <text x="24" y="237" class="box-sub">边缘七层网关 + 节点隧道精准转发</text>
+    <text x="24" y="252" class="box-sub">将沙箱 localhost:3000 暴露给浏览器</text>
+  </g>
+
+  <!-- Arrows Left <-> Center -->
+  <line x1="296" y1="186" x2="334" y2="186" stroke="#3a4542" stroke-width="1.8" marker-end="url(#arr-dark)"/>
+  <line x1="336" y1="264" x2="298" y2="264" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+  <line x1="296" y1="344" x2="334" y2="344" stroke="#2f6f5e" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+  <!-- ==================== CENTER: SANDBOX CLUSTER ON ONE HOST ==================== -->
+  <g transform="translate(340, 114)">
+    <rect width="240" height="278" rx="10" fill="#096d59"/>
+    <text x="120" y="26" text-anchor="middle" class="white-title">单台宿主机 · N00 台沙箱</text>
+    <text x="120" y="42" text-anchor="middle" class="white-sub">仅持有局部私有 IP 与隔离挂载视图</text>
+
+    <!-- Sandbox 1 -->
+    <rect x="16" y="56" width="208" height="60" rx="7" fill="#ffffff"/>
+    <text x="28" y="75" class="box-title">Sandbox #1（独立 NetNS）</text>
+    <text x="28" y="92" class="mono">局部 IP: 169.254.0.21</text>
+    <text x="28" y="106" class="box-sub">/workspace (可写) · /datasets (只读)</text>
+
+    <!-- Sandbox 2 -->
+    <rect x="16" y="126" width="208" height="60" rx="7" fill="#ffffff"/>
+    <text x="28" y="145" class="box-title">Sandbox #2（同快照克隆）</text>
+    <text x="28" y="162" class="mono">局部 IP: 169.254.0.21</text>
+    <text x="28" y="176" class="box-sub">/workspace (可写) · /datasets (只读)</text>
+
+    <!-- Sandbox N -->
+    <rect x="16" y="196" width="208" height="64" rx="7" fill="#147d67" stroke="#62b59e" stroke-width="1" stroke-dasharray="4 3"/>
+    <text x="120" y="219" text-anchor="middle" class="white-title">…… 并发 N00 台短周期沙箱</text>
+    <text x="120" y="237" text-anchor="middle" class="white-sub">毫秒级切分接入 · 零云 API 调用</text>
+    <text x="120" y="251" text-anchor="middle" class="white-sub">同机互不可见 · 防写爆盘</text>
+  </g>
+
+  <!-- Arrows Center <-> Right -->
+  <line x1="620" y1="194" x2="582" y2="194" stroke="#9a5b13" stroke-width="1.8" marker-end="url(#arr-amber)"/>
+  <line x1="620" y1="308" x2="582" y2="308" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+  <!-- ==================== RIGHT PLANE: STORAGE (2 TYPES FROM NODE POOL) ==================== -->
+  <g transform="translate(624, 114)">
+    <rect width="268" height="278" rx="10" fill="#fdfaf3" stroke="#e2cc9c" stroke-width="1.3"/>
+    <text x="16" y="25" class="plane-title" style="fill:#8a5210">右侧 · 存储平面（节点预挂载池）</text>
+
+    <!-- Storage 1: Writable Workspace -->
+    <rect x="14" y="40" width="240" height="104" rx="7" fill="#ffffff" stroke="#e5cf9c" stroke-width="1.1"/>
+    <rect x="24" y="50" width="54" height="16" rx="4" fill="#9a5b13"/>
+    <text x="51" y="61.5" text-anchor="middle" class="tag">可写工作区</text>
+    <text x="86" y="62" class="box-title">本地 NVMe / 持久卷</text>
+    <text x="24" y="81" class="box-sub">• 目录透传：OverlayFS / 独立子目录</text>
+    <text x="24" y="96" class="box-sub">• 块卷隔离：virtio-blk / FICLONE / ublk</text>
+    <text x="24" y="111" class="box-sub">• 跨机漫游：增量层或 fscheckpoint</text>
+    <text x="24" y="129" class="box-sub" style="fill:#9a5b13;font-weight:600">配 XFS Quota + io.max 防爆盘吵闹</text>
+
+    <!-- Storage 2: Shared Read-Only Datasets -->
+    <rect x="14" y="156" width="240" height="108" rx="7" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.2"/>
+    <rect x="24" y="166" width="54" height="16" rx="4" fill="#096d59"/>
+    <text x="51" y="177.5" text-anchor="middle" class="tag">只读数据集</text>
+    <text x="86" y="178" class="box-title" style="fill:#096d59">节点级共享分布式存储</text>
+    <text x="24" y="198" class="box-sub">• 节点开机一次挂好 NFS / JuiceFS / 3FS</text>
+    <text x="24" y="213" class="box-sub">• 只读透传进沙箱，零写冲突、省缓存</text>
+    <text x="24" y="228" class="box-sub">• 3FS hf3fs_fuse_ro 编译期物理只读</text>
+    <text x="24" y="247" class="box-sub" style="fill:#096d59;font-weight:600">绕开 K8s PVC 循环 · 兼容直调/类 CSI 复用</text>
+  </g>
+
+  <!-- Bottom Thin Bar: Async I/O Base -->
+  <g transform="translate(28, 404)">
+    <rect width="864" height="34" rx="7" fill="#f3f5f4" stroke="#cfd8d4" stroke-width="1"/>
+    <text x="432" y="21" text-anchor="middle" class="box-sub" style="fill:#2c3533;font-weight:600">底层虚拟化数据面加速：生产 MicroVM 通过 ioeventfd + irqfd + epoll / io_uring 将网络与磁盘 I/O 与 vCPU 线程异步解耦，避免 I/O 卡死计算</text>
+  </g>
+</svg>

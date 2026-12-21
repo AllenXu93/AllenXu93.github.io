@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 442" width="920" height="442" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.8px; fill: #58605e; }
+      .col-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; fill: #181d1c; }
+      .col-sub { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.8px; fill: #58605e; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.2px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.2px; font-weight: 700; fill: #ffffff; }
+      .white-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.8px; fill: #d9eee6; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.8px; font-weight: 600; fill: #096d59; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 600; fill: #096d59; }
+      .warn { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 600; fill: #9a5b13; }
+    </style>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3a4542"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="918" height="440" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <text x="28" y="34" class="title">沙箱不分配独立 VPC / 公网 IP，如何稳定出网？三种主流路径</text>
+  <text x="28" y="53" class="subtitle">单台宿主机要塞进几百上千个短生命周期沙箱，甚至同快照克隆出相同 Guest IP，必须借宿主机复用出口</text>
+
+  <!-- ==================== COL 1: NetNS + SNAT ==================== -->
+  <g transform="translate(26, 74)">
+    <rect width="276" height="340" rx="10" fill="#f9fbfa" stroke="#c8d8d2" stroke-width="1.3"/>
+    <text x="138" y="25" text-anchor="middle" class="col-title">1. NetNS 1:1 映射 + 宿主机 SNAT</text>
+    <text x="138" y="41" text-anchor="middle" class="col-sub">同快照克隆 IP 冲突的经典解法</text>
+
+    <rect x="14" y="54" width="248" height="58" rx="7" fill="#ffffff" stroke="#cfd8d4" stroke-width="1"/>
+    <text x="138" y="72" text-anchor="middle" class="box-title">沙箱 A / B（同快照醒来同 IP）</text>
+    <text x="138" y="89" text-anchor="middle" class="mono">Guest 内部均为 169.254.0.21</text>
+    <text x="138" y="103" text-anchor="middle" class="box-sub">各关在独立 NetNS，互不感知冲突</text>
+
+    <line x1="138" y1="112" x2="138" y2="134" stroke="#3a4542" stroke-width="1.7" marker-end="url(#arr-dark)"/>
+
+    <rect x="14" y="138" width="248" height="54" rx="7" fill="#fef9ee" stroke="#e5cf9c" stroke-width="1.1"/>
+    <text x="138" y="157" text-anchor="middle" class="box-title">NetNS 出口做 1:1 地址改写</text>
+    <text x="138" y="174" text-anchor="middle" class="box-sub">A → 10.200.0.10 · B → 10.200.0.11</text>
+    <text x="138" y="186" text-anchor="middle" class="box-sub">宿主机侧恢复全局唯一单机中转 IP</text>
+
+    <line x1="138" y1="192" x2="138" y2="214" stroke="#3a4542" stroke-width="1.7" marker-end="url(#arr-dark)"/>
+
+    <rect x="14" y="218" width="248" height="46" rx="7" fill="#2c3533"/>
+    <text x="138" y="237" text-anchor="middle" class="white-title">宿主机 eth0 SNAT / MASQUERADE</text>
+    <text x="138" y="253" text-anchor="middle" class="white-sub">统一换上宿主机 VPC IP → NAT 网关出公网</text>
+
+    <rect x="14" y="276" width="248" height="50" rx="7" fill="#f3f5f4" stroke="#d5ddd9" stroke-width="1"/>
+    <text x="138" y="295" text-anchor="middle" class="warn">边界：高频启停时 iptables 易锁表</text>
+    <text x="138" y="313" text-anchor="middle" class="box-sub">且需盯紧 conntrack 表与端口耗尽</text>
+  </g>
+
+  <!-- ==================== COL 2: eBPF + L7 Egress ==================== -->
+  <g transform="translate(322, 74)">
+    <rect width="276" height="340" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.6"/>
+    <text x="138" y="25" text-anchor="middle" class="col-title" style="fill:#096d59">2. 内核 eBPF 无锁导流 + 出口网关</text>
+    <text x="138" y="41" text-anchor="middle" class="col-sub">高密云端集群主力（CubeVS 等）</text>
+
+    <rect x="14" y="54" width="248" height="58" rx="7" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="138" y="72" text-anchor="middle" class="box-title">数百～上千台沙箱（局部私有 IP）</text>
+    <text x="138" y="89" text-anchor="middle" class="mono">TAP / veth 直连内核 XDP / TC</text>
+    <text x="138" y="103" text-anchor="middle" class="box-sub">不走 Linux Bridge，不刷 iptables 规则</text>
+
+    <line x1="138" y1="112" x2="138" y2="134" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <rect x="14" y="138" width="248" height="54" rx="7" fill="#096d59"/>
+    <text x="138" y="157" text-anchor="middle" class="white-title">内核 eBPF Map O(1) 哈希转发</text>
+    <text x="138" y="174" text-anchor="middle" class="white-sub">同机东西向互访直接丢弃（微隔离）</text>
+    <text x="138" y="186" text-anchor="middle" class="white-sub">出站包直接转发至统一出口网关</text>
+
+    <line x1="138" y1="192" x2="138" y2="214" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <rect x="14" y="218" width="248" height="46" rx="7" fill="#ffffff" stroke="#096d59" stroke-width="1.2"/>
+    <text x="138" y="237" text-anchor="middle" class="box-title" style="fill:#096d59">集群共享出口代理 / NAT 池</text>
+    <text x="138" y="253" text-anchor="middle" class="box-sub">统一复用出口 IP 池，顺手完成策略审计</text>
+
+    <rect x="14" y="276" width="248" height="50" rx="7" fill="#e8f5ef" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="138" y="295" text-anchor="middle" class="good">优势：无全局规则锁 · 支持千级高密</text>
+    <text x="138" y="313" text-anchor="middle" class="box-sub">高频每秒启停几十个沙箱依然无毛刺</text>
+  </g>
+
+  <!-- ==================== COL 3: Transparent Tunnel / Userspace Stack ==================== -->
+  <g transform="translate(618, 74)">
+    <rect width="276" height="340" rx="10" fill="#f9fbfa" stroke="#414846" stroke-width="1.3"/>
+    <text x="138" y="25" text-anchor="middle" class="col-title">3. 透明隧道代理 / 用户态协议栈</text>
+    <text x="138" y="41" text-anchor="middle" class="col-sub">云端 Substrate · 端侧 smoltcp</text>
+
+    <rect x="14" y="54" width="248" height="58" rx="7" fill="#ffffff" stroke="#cfd8d4" stroke-width="1"/>
+    <text x="138" y="72" text-anchor="middle" class="box-title">沙箱内无公网路由，对代理无感知</text>
+    <text x="138" y="89" text-anchor="middle" class="mono">独立 netns 静态 nftables / VSOCK</text>
+    <text x="138" y="103" text-anchor="middle" class="box-sub">本地劫持出站 TCP，不抢宿主共享表锁</text>
+
+    <line x1="138" y1="112" x2="138" y2="134" stroke="#3a4542" stroke-width="1.7" marker-end="url(#arr-dark)"/>
+
+    <rect x="14" y="138" width="248" height="54" rx="7" fill="#ffffff" stroke="#b9dbd0" stroke-width="1.1"/>
+    <text x="138" y="157" text-anchor="middle" class="box-title">节点代理（atunnel）或 Rust smoltcp</text>
+    <text x="138" y="174" text-anchor="middle" class="box-sub">Substrate：挂 SPIFFE 证书走 mTLS CONNECT</text>
+    <text x="138" y="186" text-anchor="middle" class="box-sub">端侧 smoltcp：用户态拆包免配网桥/TAP</text>
+
+    <line x1="138" y1="192" x2="138" y2="214" stroke="#3a4542" stroke-width="1.7" marker-end="url(#arr-dark)"/>
+
+    <rect x="14" y="218" width="248" height="46" rx="7" fill="#2c3533"/>
+    <text x="138" y="237" text-anchor="middle" class="white-title">集群出口网关 / 宿主普通 Socket 出网</text>
+    <text x="138" y="253" text-anchor="middle" class="white-sub">atenet-egress 验身份并代发；端侧零特权</text>
+
+    <rect x="14" y="276" width="248" height="50" rx="7" fill="#f3f5f4" stroke="#d5ddd9" stroke-width="1"/>
+    <text x="138" y="295" text-anchor="middle" class="good">优势：免宿主 SNAT · 出口可识沙箱身份</text>
+    <text x="138" y="313" text-anchor="middle" class="box-sub">兼顾云端零信任出网与端侧免 root 组网</text>
+  </g>
+</svg>

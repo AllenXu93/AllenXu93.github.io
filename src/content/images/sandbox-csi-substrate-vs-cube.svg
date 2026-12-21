@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 426" width="920" height="426" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.8px; fill: #58605e; }
+      .col-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; fill: #181d1c; }
+      .col-sub { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.8px; fill: #58605e; }
+      .box-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.2px; font-weight: 700; fill: #181d1c; }
+      .box-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.8px; fill: #58605e; }
+      .white-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11.2px; font-weight: 700; fill: #ffffff; }
+      .white-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 9.6px; fill: #d9eee6; }
+      .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.6px; font-weight: 600; fill: #096d59; }
+      .good { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 600; fill: #096d59; }
+      .warn { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 600; fill: #9a5b13; }
+    </style>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+    <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#3a4542"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="918" height="424" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <text x="28" y="34" class="title">绕开 K8s PVC 后如何复用 CSI 生态？Substrate vs CubeSandbox 两种架构</text>
+  <text x="28" y="53" class="subtitle">两者都不走 K8s 原生 Pod 级 PV/PVC 慢循环，分别用“直调 CSI gRPC”和“类 CSI 插件 + 节点引用计数复用”接入存储</text>
+
+  <!-- ==================== LEFT: SUBSTRATE DIRECT CSI GRPC ==================== -->
+  <g transform="translate(28, 72)">
+    <rect width="420" height="330" rx="10" fill="#f9fbfa" stroke="#414846" stroke-width="1.3"/>
+    <text x="210" y="26" text-anchor="middle" class="col-title">1. Substrate：直调标准 CSI gRPC，甩掉 K8s PVC</text>
+    <text x="210" y="42" text-anchor="middle" class="col-sub">CSIDriverConfig · ExternalVolumes · 绕开 etcd 与 PV Controller</text>
+
+    <rect x="18" y="56" width="384" height="50" rx="7" fill="#2c3533"/>
+    <text x="210" y="75" text-anchor="middle" class="white-title">控制面 ateapi（卷生命周期绑定在 Actor 上）</text>
+    <text x="210" y="92" text-anchor="middle" class="white-sub">不创建 K8s PV / PVC，直接经网络 gRPC 调用 CSI Controller</text>
+
+    <line x1="210" y1="106" x2="210" y2="128" stroke="#3a4542" stroke-width="1.8" marker-end="url(#arr-dark)"/>
+
+    <rect x="18" y="132" width="384" height="54" rx="7" fill="#ffffff" stroke="#c8d1ce" stroke-width="1.1"/>
+    <text x="210" y="152" text-anchor="middle" class="box-title">标准 CSI Driver（复用企业既有 StorageClass 与驱动）</text>
+    <text x="210" y="170" text-anchor="middle" class="box-sub">Actor 跨节点休眠恢复时，按需完成动态卷准备与解绑</text>
+
+    <line x1="210" y1="186" x2="210" y2="208" stroke="#3a4542" stroke-width="1.8" marker-end="url(#arr-dark)"/>
+
+    <rect x="18" y="212" width="384" height="48" rx="7" fill="#ffffff" stroke="#b9dbd0" stroke-width="1.1"/>
+    <text x="210" y="231" text-anchor="middle" class="box-title">节点代理 atelet（预热 WorkerPool 内动态挂载）</text>
+    <text x="210" y="248" text-anchor="middle" class="box-sub">恢复 Actor 时把外部卷挂进 gVisor / Cloud Hypervisor 沙箱</text>
+
+    <rect x="18" y="272" width="384" height="44" rx="7" fill="#f1f5f3" stroke="#cfd8d4" stroke-width="1"/>
+    <text x="210" y="290" text-anchor="middle" class="good">特点：直接兼容标准 CSI 驱动生态，绕开 K8s 声明式慢收敛</text>
+    <text x="210" y="305" text-anchor="middle" class="box-sub">底层若仍用慢速块云盘，挂载速度仍受云盘 Attach 物理耗时制约</text>
+  </g>
+
+  <!-- ==================== RIGHT: CUBESANDBOX CSI-LIKE PLUGIN + REFCOUNT ==================== -->
+  <g transform="translate(472, 72)">
+    <rect width="420" height="330" rx="10" fill="#f5fbf8" stroke="#096d59" stroke-width="1.6"/>
+    <text x="210" y="26" text-anchor="middle" class="col-title" style="fill:#096d59">2. CubeSandbox：类 CSI 插件 + 节点 RefCount 复用</text>
+    <text x="210" y="42" text-anchor="middle" class="col-sub">Controller / Node 双角色 · S3 / JuiceFS / NFS / COS · 热插</text>
+
+    <rect x="18" y="56" width="384" height="50" rx="7" fill="#096d59"/>
+    <text x="210" y="75" text-anchor="middle" class="white-title">Controller Hook（CubeMaster 调 Create / Destroy / Presign）</text>
+    <text x="210" y="92" text-anchor="middle" class="white-sub">管卷元数据与对象存储预签名直读，脱离 K8s PVC</text>
+
+    <line x1="210" y1="106" x2="210" y2="128" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <rect x="18" y="132" width="384" height="54" rx="7" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.2"/>
+    <text x="210" y="151" text-anchor="middle" class="box-title" style="fill:#096d59">Node Hook + 节点级引用计数（Cubelet 维护 refCount）</text>
+    <text x="210" y="169" text-anchor="middle" class="mono">refCount == 0 → 首次挂载产出 hostPath；&gt; 0 → 零延迟直接复用</text>
+
+    <line x1="210" y1="186" x2="210" y2="208" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <rect x="18" y="212" width="384" height="48" rx="7" fill="#ffffff" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="210" y="231" text-anchor="middle" class="box-title">Per-Sandbox bind mount（按需 RO）→ virtio-fs / 热插</text>
+    <text x="210" y="248" text-anchor="middle" class="box-sub">支持运行中通过 HotplugVirtioFs 动态热插卷进 MicroVM</text>
+
+    <rect x="18" y="272" width="384" height="44" rx="7" fill="#e8f5ef" stroke="#9ec9b9" stroke-width="1"/>
+    <text x="210" y="290" text-anchor="middle" class="good">特点：面向共享文件/对象后端，同机多沙箱毫秒级复用</text>
+    <text x="210" y="305" text-anchor="middle" class="box-sub">末沙箱退出 refCount 归零才卸载，集群级计数防误删</text>
+  </g>
+</svg>

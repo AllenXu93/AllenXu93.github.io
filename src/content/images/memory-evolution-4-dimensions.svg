@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 432" width="920" height="432" fill="none">
+  <defs>
+    <style>
+      .title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 16px; font-weight: 700; fill: #181d1c; }
+      .subtitle { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12px; fill: #58605e; }
+      .stage-badge { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 10px; font-weight: 700; fill: #ffffff; }
+      .stage-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 12.5px; font-weight: 700; fill: #181d1c; }
+      .dim-title { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 13px; font-weight: 700; fill: #096d59; }
+      .dim-en { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.5px; fill: #58605e; }
+      .cell-main { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 11px; font-weight: 600; fill: #181d1c; }
+      .cell-sub { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; fill: #58605e; }
+      .metric { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10.5px; font-weight: 700; fill: #096d59; }
+      .warn { font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; font-size: 10px; font-weight: 600; fill: #9a5b13; }
+    </style>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#096d59"/>
+    </marker>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#7d8784"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="918" height="430" rx="14" fill="#ffffff" stroke="#dfe5e2" stroke-width="1.2"/>
+
+  <!-- Header -->
+  <text x="28" y="34" class="title">AI Agent 沙箱内存体系的演进脉络：四条工程主线与三代跃迁</text>
+  <text x="28" y="54" class="subtitle">从传统虚拟机的“冷启 + 独占内存”，演进为面向短生命周期、高频分叉与 70% 发呆期的现代内存体系</text>
+
+  <!-- Top Stage Headers -->
+  <g transform="translate(186, 72)">
+    <rect x="0" y="0" width="214" height="34" rx="7" fill="#f3f5f4" stroke="#cfd8d4" stroke-width="1"/>
+    <rect x="8" y="8" width="44" height="18" rx="4" fill="#6b7572"/>
+    <text x="30" y="20.5" text-anchor="middle" class="stage-badge">GEN 1</text>
+    <text x="60" y="21.5" class="stage-title">传统云主机 / 容器期</text>
+
+    <line x1="216" y1="17" x2="236" y2="17" stroke="#7d8784" stroke-width="1.6" marker-end="url(#arr-gray)"/>
+
+    <rect x="240" y="0" width="218" height="34" rx="7" fill="#f1f8f5" stroke="#9ec9b9" stroke-width="1.2"/>
+    <rect x="248" y="8" width="44" height="18" rx="4" fill="#2f856e"/>
+    <text x="270" y="20.5" text-anchor="middle" class="stage-badge">GEN 2</text>
+    <text x="300" y="21.5" class="stage-title">本地快照 + 休眠卸载期</text>
+
+    <line x1="460" y1="17" x2="480" y2="17" stroke="#096d59" stroke-width="1.8" marker-end="url(#arr-teal)"/>
+
+    <rect x="484" y="0" width="224" height="34" rx="7" fill="#e8f5ef" stroke="#096d59" stroke-width="1.5"/>
+    <rect x="492" y="8" width="44" height="18" rx="4" fill="#096d59"/>
+    <text x="514" y="20.5" text-anchor="middle" class="stage-badge">GEN 3</text>
+    <text x="544" y="21.5" class="stage-title" style="fill:#096d59">现代高密 AI 沙箱前沿</text>
+  </g>
+
+  <!-- ==================== ROW 1: Fast Startup & Fork ==================== -->
+  <g transform="translate(26, 118)">
+    <rect x="0" y="0" width="146" height="68" rx="8" fill="#f5fbf8" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="14" y="27" class="dim-title">01 恢复与分叉</text>
+    <text x="14" y="44" class="dim-en">Restore &amp; Fork</text>
+    <text x="14" y="59" class="cell-sub">绕过冷启、毫秒级分支</text>
+
+    <rect x="160" y="0" width="214" height="68" rx="8" fill="#fafafa" stroke="#e2e6e4" stroke-width="1"/>
+    <text x="172" y="24" class="cell-main">从零冷启动 / 同步 Copy</text>
+    <text x="172" y="42" class="cell-sub">内核 + 框架初始化数秒至分钟</text>
+    <text x="172" y="58" class="warn">瓶颈：500 ms 物理冷启下限</text>
+
+    <rect x="400" y="0" width="218" height="68" rx="8" fill="#f8fcfa" stroke="#cde3da" stroke-width="1"/>
+    <text x="412" y="24" class="cell-main">模板预热快照（MAP_PRIVATE）</text>
+    <text x="412" y="42" class="cell-sub">冻结 mem.bin + ~9 KB vmstate</text>
+    <text x="412" y="58" class="metric">水位：5–30 ms 恢复（本地盘）</text>
+
+    <rect x="644" y="0" width="224" height="68" rx="8" fill="#f2faf6" stroke="#096d59" stroke-width="1.3"/>
+    <text x="656" y="24" class="cell-main" style="fill:#096d59">内存+磁盘联动增量 Fork</text>
+    <text x="656" y="42" class="cell-sub">KVM 脏页位图 + FICLONE/OverlayBD</text>
+    <text x="656" y="58" class="metric">前沿：&lt;50 ms 跨机树状分叉</text>
+  </g>
+
+  <!-- ==================== ROW 2: Deduplication ==================== -->
+  <g transform="translate(26, 196)">
+    <rect x="0" y="0" width="146" height="68" rx="8" fill="#f5fbf8" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="14" y="27" class="dim-title">02 跨实例页共享</text>
+    <text x="14" y="44" class="dim-en">Memory Sharing</text>
+    <text x="14" y="59" class="cell-sub">消除同机重复只读页</text>
+
+    <rect x="160" y="0" width="214" height="68" rx="8" fill="#fafafa" stroke="#e2e6e4" stroke-width="1"/>
+    <text x="172" y="24" class="cell-main">各自独占物理内存与缓存</text>
+    <text x="172" y="42" class="cell-sub">200 台 VM 缓存 200 份系统库</text>
+    <text x="172" y="58" class="warn">KSM 扫描 CPU 抖动高、难落地</text>
+
+    <rect x="400" y="0" width="218" height="68" rx="8" fill="#f8fcfa" stroke="#cde3da" stroke-width="1"/>
+    <text x="412" y="24" class="cell-main">同机 MAP_PRIVATE 页共享</text>
+    <text x="412" y="42" class="cell-sub">只读页零拷贝共享，写时 CoW 分裂</text>
+    <text x="412" y="58" class="metric">水位：同模板多开大幅省底噪</text>
+
+    <rect x="644" y="0" width="224" height="68" rx="8" fill="#f2faf6" stroke="#096d59" stroke-width="1.3"/>
+    <text x="656" y="24" class="cell-main" style="fill:#096d59">virtio-pmem DAX + shmem UFFD</text>
+    <text x="656" y="42" class="cell-sub">绕过 Guest Page Cache 直映宿主页</text>
+    <text x="656" y="58" class="metric">前沿：集群峰值内存 -40.2%（DSec）</text>
+  </g>
+
+  <!-- ==================== ROW 3: On-Demand Loading ==================== -->
+  <g transform="translate(26, 274)">
+    <rect x="0" y="0" width="146" height="68" rx="8" fill="#f5fbf8" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="14" y="27" class="dim-title">03 按需缺页装载</text>
+    <text x="14" y="44" class="dim-en">On-Demand Paging</text>
+    <text x="14" y="59" class="cell-sub">远端快照仅拉活跃页</text>
+
+    <rect x="160" y="0" width="214" height="68" rx="8" fill="#fafafa" stroke="#e2e6e4" stroke-width="1"/>
+    <text x="172" y="24" class="cell-main">整包下载、全量读入内存</text>
+    <text x="172" y="42" class="cell-sub">4–16 GB 快照全搬完才能跑</text>
+    <text x="172" y="58" class="warn">95% 冷页白白占带宽与内存</text>
+
+    <rect x="400" y="0" width="218" height="68" rx="8" fill="#f8fcfa" stroke="#cde3da" stroke-width="1"/>
+    <text x="412" y="24" class="cell-main">本地内核按需缺页 + 零页跳过</text>
+    <text x="412" y="42" class="cell-sub">借 VFS Page Cache 读到哪页载哪页</text>
+    <text x="412" y="58" class="metric">边界：必须先落盘当前宿主机</text>
+
+    <rect x="644" y="0" width="224" height="68" rx="8" fill="#f2faf6" stroke="#096d59" stroke-width="1.3"/>
+    <text x="656" y="24" class="cell-main" style="fill:#096d59">userfaultfd（UFFD）跨机流式拉页</text>
+    <text x="656" y="42" class="cell-sub">SCM_RIGHTS 外部拉页 + 零页直映</text>
+    <text x="656" y="58" class="metric">前沿：仅触碰 ~5% 页即秒级唤醒</text>
+  </g>
+
+  <!-- ==================== ROW 4: Moderate Reclamation ==================== -->
+  <g transform="translate(26, 352)">
+    <rect x="0" y="0" width="146" height="66" rx="8" fill="#f5fbf8" stroke="#9ec9b9" stroke-width="1.1"/>
+    <text x="14" y="25" class="dim-title">04 分级弹性回收</text>
+    <text x="14" y="42" class="dim-en">Tiered Reclaim</text>
+    <text x="14" y="57" class="cell-sub">兼顾超卖密度与尾延</text>
+
+    <rect x="160" y="0" width="214" height="66" rx="8" fill="#fafafa" stroke="#e2e6e4" stroke-width="1"/>
+    <text x="172" y="23" class="cell-main">不释放 / 宿主机盲目 Swap</text>
+    <text x="172" y="40" class="cell-sub">cgroup pause 不放内存；黑盒换出</text>
+    <text x="172" y="56" class="warn">唤醒时同步磁盘缺页导致尾延失控</text>
+
+    <rect x="400" y="0" width="218" height="66" rx="8" fill="#f8fcfa" stroke="#cde3da" stroke-width="1"/>
+    <text x="412" y="23" class="cell-main">休眠卸载 / 气球 + FPR 抽水</text>
+    <text x="412" y="40" class="cell-sub">离线归零；在线 MADV_DONTNEED</text>
+    <text x="412" y="56" class="metric">水位：在线超卖 ~9.6×（AgentENV）</text>
+
+    <rect x="644" y="0" width="224" height="66" rx="8" fill="#f2faf6" stroke="#096d59" stroke-width="1.3"/>
+    <text x="656" y="23" class="cell-main" style="fill:#096d59">DAMON 冷匿名页感知 + 分级回收</text>
+    <text x="656" y="40" class="cell-sub">&lt;1% CPU 抽样识别冷堆温和换出</text>
+    <text x="656" y="56" class="metric">前沿：时均内存再降 21.2%（DSec）</text>
+  </g>
+</svg>
