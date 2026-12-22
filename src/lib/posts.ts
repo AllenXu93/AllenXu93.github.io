@@ -49,6 +49,10 @@ const groups = [
       title: 'AI Agent 沙箱安全的深水区：装进虚拟机还不够，如何防住“意图偏离”？',
       summary: '当 Agent 带着合法权限被外部输入驱动，防逃逸与藏密钥只是底盘。从身份与动作授权、出网与防滥用、快照与工作区状态安全，以及 RL 独立判分四个维度拆解 AI 沙箱安全防线。',
     }, {
+      slug: 'sandbox-control-plane-and-scheduling',
+      title: 'AI Agent 沙箱控制面与调度：从一次超时重试到 500 个分支，如何管住百万级沙箱？',
+      summary: '从「第 5 秒超时重试」与「500 个 RL 分支挤 2 台热机」两个场景出发，拆解声明式链路错配、预热池与同步热路径、乐观并发防热点调度、Guest Agent 与跨机单写保护（Fencing）。',
+    }, {
       slug: 'deepseek-3fs-vnext',
       title: 'DeepSeek 3FS 重磅升级：EB 级 AI 存储底座的演进',
       summary: '结合 3FS 生产论文与 DSec 实践，梳理 3FS 在训练 Checkpoint、100 PiB KVCache、Smallpond、DSec 沙箱与 500 PiB 归档中的真实角色，并拆解 vnext 五项核心演进。',
