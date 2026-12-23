@@ -50,7 +50,7 @@ const groups = [
       summary: '当 Agent 带着合法权限被外部输入驱动，防逃逸与藏密钥只是底盘。从身份与动作授权、出网与防滥用、快照与工作区状态安全，以及 RL 独立判分四个维度拆解 AI 沙箱安全防线。',
     }, {
       slug: 'sandbox-control-plane-and-scheduling',
-      title: 'AI Agent 沙箱的控制面与调度：从 Pod 编排到会话调度，K8s 的能力边界与控制面重塑',
+      title: 'AI Agent 沙箱的控制面与调度：从容器编排到会话调度，K8s 的能力边界与控制面重塑',
       summary: '拆解 K8s 在 AI 沙箱场景下的架构错配与近版补课，对比预热池、同步热路径与乐观并发调度，以及高并发下资源超卖和跨机单写保护（Fencing）。',
     }, {
       slug: 'deepseek-3fs-vnext',
