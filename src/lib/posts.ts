@@ -53,6 +53,10 @@ const groups = [
       title: 'AI Agent 沙箱的控制面与调度：从容器编排到会话调度，K8s 的能力边界与控制面重塑',
       summary: '拆解 K8s 在 AI 沙箱场景下的架构错配与近版补课，对比预热池、同步热路径与乐观并发调度，以及高并发下资源超卖和跨机单写保护（Fencing）。',
     }, {
+      slug: 'sandbox-case-cubesandbox',
+      title: 'CubeSandbox 深度拆解：把 MicroVM、分层存储与 eBPF 拧成一套全栈沙箱',
+      summary: '对照 CubeSandbox v0.9.0 源码拆解其全栈垂直整合设计：Cloud Hypervisor 四层内存优化与软脏页真增量快照、Cubestor FOLLOW 破解 Page Cache 悬崖、CubeVS 三段 eBPF 零凭据代理，以及 CubeMaster 调度与架构复盘。',
+    }, {
       slug: 'deepseek-3fs-vnext',
       title: 'DeepSeek 3FS 重磅升级：EB 级 AI 存储底座的演进',
       summary: '结合 3FS 生产论文与 DSec 实践，梳理 3FS 在训练 Checkpoint、100 PiB KVCache、Smallpond、DSec 沙箱与 500 PiB 归档中的真实角色，并拆解 vnext 五项核心演进。',
