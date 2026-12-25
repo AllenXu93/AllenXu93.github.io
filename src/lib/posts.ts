@@ -54,7 +54,7 @@ const groups = [
       summary: '拆解 K8s 在 AI 沙箱场景下的架构错配与近版补课，对比预热池、同步热路径与乐观并发调度，以及高并发下资源超卖和跨机单写保护（Fencing）。',
     }, {
       slug: 'sandbox-case-cubesandbox',
-      title: 'CubeSandbox 深度拆解：把 MicroVM、分层存储与 eBPF 拧成一套全栈沙箱',
+      title: 'CubeSandbox 架构解析：从单机隔离到集群底座，全栈沙箱的垂直整合之路',
       summary: '对照 CubeSandbox v0.9.0 源码拆解其全栈垂直整合设计：Cloud Hypervisor 四层内存优化与软脏页真增量快照、Cubestor FOLLOW 破解 Page Cache 悬崖、CubeVS 三段 eBPF 零凭据代理，以及 CubeMaster 调度与架构复盘。',
     }, {
       slug: 'deepseek-3fs-vnext',
