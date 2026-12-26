@@ -57,6 +57,10 @@ const groups = [
       title: 'CubeSandbox 架构解析：从单机隔离到集群底座，全栈沙箱的垂直整合之路',
       summary: '对照 CubeSandbox v0.9.0 源码拆解其全栈垂直整合设计：Cloud Hypervisor 四层内存优化与软脏页真增量快照、Cubestor FOLLOW 破解 Page Cache 悬崖、CubeVS 三段 eBPF 零凭据代理，以及 CubeMaster 调度与架构复盘。',
     }, {
+      slug: 'sandbox-case-substrate',
+      title: 'Agent Substrate 架构解析：把算力池还给 K8s，用对象存储承接百万级休眠会话',
+      summary: '对照 Agent Substrate 源码拆解云原生解耦路线：K8s WorkerPool 与 PostgreSQL 双层状态、gVisor/MicroVM 三级快照保真度、对象存储 Sleep/Wake 与直连 CSI、Request Parking 与零信任出网，以及控制面与调度短板复盘。',
+    }, {
       slug: 'deepseek-3fs-vnext',
       title: 'DeepSeek 3FS 重磅升级：EB 级 AI 存储底座的演进',
       summary: '结合 3FS 生产论文与 DSec 实践，梳理 3FS 在训练 Checkpoint、100 PiB KVCache、Smallpond、DSec 沙箱与 500 PiB 归档中的真实角色，并拆解 vnext 五项核心演进。',
